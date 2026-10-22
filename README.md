@@ -10,8 +10,9 @@ Prebuilt bitstreams configured with default settings are also provided, so you c
 - [VexRiscv](https://github.com/SpinalHDL/VexRiscv) (included as a submodule)
 - [sakura-x-shell](https://github.com/hal-lab-u-tokyo/sakura-x-shell) (included as a submodule)
 - [cw305-shell](https://github.com/hal-lab-u-tokyo/cw305-shell) (included as a submodule)
+- [cw310-shell](https://github.com/lila-tsukuba/cw310-shell) (included as a submodule)
 - [riscv-gnu-toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain) (for building the SDK)
-- (optional) [llvm](https://github.com/llvm/llvm-project) (for changing the compiler to clang)
+- (optional) [llvm](https://github.com/llvm/llvm-project) (as an alternative to riscv-gnu-toolchain for building the SDK)
 
 # System Architecture
 <img src="docs/images/system_architecture.png" width="800">
@@ -22,8 +23,7 @@ If you want to customize the core configuration, please modify the [CpuConfig.sc
 As peripheral modules, pseudo-random number generators based on LFSR, serial-like communication modules, and GPIO.
 The GPIO is connected to onboard LED, pin headers, and DIP switches.
 Therefore, it can be used for triggering the oscilloscope.
-For CW305 FPGA board, TIO4 is connected LSB of the GPIO.
-
+For CW305 and CW310 FPGA board, TIO4 is connected to the LSB of the GPIO.
 An external host PC can also communicate with the FPGA through an AXI4 interconnect.
 A program binary is also initilized via this interconnect.
 The VexRiscV core has an external host interface to launch the core.

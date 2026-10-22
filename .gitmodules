@@ -10,3 +10,6 @@
 [submodule "boards/cw305-shell"]
 	path = boards/cw305-shell
 	url = https://github.com/hal-lab-u-tokyo/cw305-shell.git
+[submodule "boards/cw310-shell"]
+	path = boards/cw310-shell
+	url = https://github.com/lila-tsukuba/cw310-shell
