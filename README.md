@@ -4,8 +4,8 @@ In addition, it includes a software development kit for the VexRiscv core, some 
 Prebuilt bitstreams configured with default settings are also provided, so you can use the hardware design without building it.
 
 ## Prerequisites
-- Vivado 2023.2
-- Scala 2.11.12
+- Vivado 2025.2
+- Scala 2.12.18
 - sbt 1.6.0
 - [VexRiscv](https://github.com/SpinalHDL/VexRiscv) (included as a submodule)
 - [sakura-x-shell](https://github.com/hal-lab-u-tokyo/sakura-x-shell) (included as a submodule)
@@ -136,7 +136,7 @@ The default target board is SAKURA-X, but you can change the target board to CW3
 First, you need to generate the VexRiscv core.
 Execute the following command in the root directory of this repository.
 ```bash
-make ip_core
+make ip_repo
 ```
 It will automatically clone the VexRiscv repository and generate the core according to the configuration in [CpuConfig.scala](./src/main/scala/CpuConfig.scala).
 In addition, it will make a bootloader for ROM initialization (if necessary).

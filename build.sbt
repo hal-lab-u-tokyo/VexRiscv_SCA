@@ -9,7 +9,7 @@ lazy val root = (project in file("."))
 .settings(
   inThisBuild(List(
     organization := "me.tkojima",
-    scalaVersion := "2.11.12",
+    scalaVersion := "2.12.18",
     version      := "1.0"
   )),
   name := "SakuraXRiscV",
