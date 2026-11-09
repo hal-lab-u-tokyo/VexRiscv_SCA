@@ -5,7 +5,7 @@
 #    Project:       sakura-x-vexriscv
 #    Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
 #    Created Date:  07-07-2024 20:39:17
-#    Last Modified: 27-02-2025 06:29:35
+#    Last Modified: 22-10-2026 20:02:13
 #
 
 TARGET_BOARD ?= sakura-x
@@ -31,6 +31,9 @@ boards/sakura-x-shell:
 boards/cw305-shell:
 	git submodule update --init boards/cw305-shell
 
+boards/cw310-shell:
+	git submodule update --init boards/cw310-shell
+
 ifeq ($(TARGET_BOARD), sakura-x)
 init_vivado_project: ip_repo boards/sakura-x-shell
 	@echo "Initializing Vivado project"
@@ -41,8 +44,13 @@ init_vivado_project: ip_repo boards/cw305-shell
 	@echo "Initializing Vivado project"
 	vivado -source ./boards/cw305-shell/vivado/init-shell-project.tcl \
 		-tclargs --project-dir $(VIVADO_PROJ_NAME) --project-name $(VIVADO_PROJ_NAME)
+else ifeq ($(TARGET_BOARD), cw310)
+init_vivado_project: ip_repo boards/cw310-shell
+	@echo "Initializing Vivado project"
+	vivado -source ./boards/cw310-shell/vivado/init-shell-project.tcl \
+		-tclargs --project-dir $(VIVADO_PROJ_NAME) --project-name $(VIVADO_PROJ_NAME)
 else
-$(error "TARGET_BOARD must be sakura-x or cw305")
+$(error "TARGET_BOARD must be sakura-x, cw305 or cw310")
 endif
 
 clean:
