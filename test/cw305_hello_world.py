@@ -5,11 +5,11 @@
 #   Project:       sakura-x-vexriscv
 #   Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
 #   Created Date:  17-07-2024 22:25:09
-#   Last Modified: 01-03-2025 17:58:37
+#   Last Modified: 22-10-2026 20:45:37
 ###
 
 import chipwhisperer as cw
-from cw_plugins.targets import CW305VexRISCVBase
+from cw_plugins.targets import CW305ShellBase, VexRiscvMixin
 from argparse import ArgumentParser
 import os
 
@@ -18,6 +18,22 @@ import asyncio
 PROGRAM_NAME = "hello/hello.cw305.elf"
 PROGRAM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), PROGRAM_NAME)
 
+class CW305VexRiscv(VexRiscvMixin, CW305ShellBase):
+    def getPlatformName(self):
+        return "cw305"
+    def isBsfileSupported(self):
+        return True
+    def go(self):
+        pass
+    def getExpected(self):
+        pass
+    def loadEncryptionKey(self, key):
+        pass
+    def loadInput(self, inputtext):
+        pass
+    def readOutput(self):
+        pass
+
 def parse_args():
     parser = ArgumentParser()
     parser.add_argument('bsfile', type=str)
@@ -25,7 +41,7 @@ def parse_args():
                         help='end time of the test')
     parser.add_argument('--program', type=str, default=PROGRAM_PATH, \
                         help='path to the program to be run')
-    parser.add_argument("--hwh_file", type=str, \
+    parser.add_argument("--hwh-file", type=str, \
                         help='path to the hwh file')
     return parser.parse_args()
 
@@ -46,7 +62,7 @@ async def update_wrapper(target, timeout):
 def main():
     args = parse_args()
 
-    target = cw.target(None, CW305VexRISCVBase, force=True, \
+    target = cw.target(None, CW305VexRiscv, force=True, \
                        program=args.program, bsfile=args.bsfile, \
                         hwh_file=args.hwh_file, verbose=True)
 
