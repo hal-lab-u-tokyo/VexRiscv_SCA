@@ -1,4 +1,5 @@
 # configure
+string(REPLACE "-" "_" SDK_BUILD_TARGET_DEFINE "${SDK_BUILD_TARGET}")
 
 configure_file(
 	${CMAKE_CURRENT_SOURCE_DIR}/Makefile.common.in

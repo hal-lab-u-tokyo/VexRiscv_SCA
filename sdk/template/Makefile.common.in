@@ -44,6 +44,8 @@ else
 CFLAGS  := -march=rv32im -mabi=ilp32 -static -I$(INCLUDE_PATH) -fno-builtin -g0 $(OPT_LEVEL)
 endif
 
+CFLAGS += -DTARGET_@SDK_BUILD_TARGET_DEFINE@
+
 define compile
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -c $(1) -o $(2)
 	$(STRIP) --strip-debug $(2)
