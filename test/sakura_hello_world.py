@@ -5,7 +5,7 @@
 #   Project:       sakura-x-vexriscv
 #   Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
 #   Created Date:  17-07-2024 22:25:09
-#   Last Modified: 22-10-2026 21:02:00
+#   Last Modified: 09-11-2026 19:40:19
 ###
 
 import chipwhisperer as cw
@@ -64,7 +64,6 @@ async def update_wrapper(target, timeout):
 
 def main():
     args = parse_args()
-
 
 
     target = cw.target(None, SakuraXVexRiscv, program=args.program, \

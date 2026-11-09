@@ -59,8 +59,11 @@ if { $parentType ne "hier" } {
 set oldCurInst [current_bd_instance .]
 
 # create ports
-set HEADER_OUT [ create_bd_port -dir O -from 11 -to 0 HEADER_OUT ]
-set DIP [ create_bd_port -dir I -from 3 -to 0 DIP ]
+set HEADER_OUT [ create_bd_port -dir IO -from 23 -to 0 HEADER_OUT ]
+foreach tio {CWIO_TIO1 CWIO_TIO2 CWIO_TIO3 CWIO_TIO4} {
+	delete_bd_objs [get_bd_ports $tio]
+	create_bd_port -dir IO -from 0 -to 0 $tio
+}
 
 # change PLL settings
 set pll [ get_bd_cells pll ]
@@ -114,6 +117,11 @@ set_property -dict [list \
 
 # Create instance: VexRiscv_Core_0, and set properties
 set VexRiscv_Core_0 [ create_bd_cell -type ip -vlnv user.org:user:VexRiscv_Core:1.0 VexRiscv_Core_0 ]
+foreach axi_bus {M_INST_AXI M_DATA_AXI} {
+	foreach user_channel {AW AR W R B} {
+		set_property CONFIG.C_${axi_bus}_${user_channel}USER_WIDTH {0} $VexRiscv_Core_0
+	}
+}
 
 # Create instance: axi_smc_data, and set properties
 set axi_smc_data [ create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 axi_smc_data ]
@@ -135,100 +143,195 @@ set axi_buffer_0 [ create_bd_cell -type ip -vlnv tkojima.me:user:axi_buffer:1.0 
 # Create instance: axi_lfsr_0, and set properties
 set axi_lfsr_0 [ create_bd_cell -type ip -vlnv tkojima.me:user:axi_lfsr:1.0 axi_lfsr_0 ]
 
-# Create instance: axi_gpio_0, and set properties
-set axi_gpio_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 axi_gpio_0 ]
-set_property -dict [list \
-	CONFIG.C_ALL_INPUTS_2 {1} \
-	CONFIG.C_ALL_OUTPUTS {1} \
-	CONFIG.C_GPIO2_WIDTH {4} \
-	CONFIG.C_GPIO_WIDTH {13} \
-	CONFIG.C_IS_DUAL {1} \
-] $axi_gpio_0
+set axi_usr_dip_led [get_bd_cells axi_usr_dip_led]
 
-# Create instance: xlslice_tio4, and set properties
-set xlslice_tio4 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 xlslice_tio4 ]
+set axi_pin_header [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 axi_pin_header]
 set_property -dict [list \
-	CONFIG.DIN_WIDTH {13} \
-	CONFIG.DIN_FROM {0} \
-	CONFIG.DIN_TO {0} \
-	CONFIG.DOUT_WIDTH {1} \
-] $xlslice_tio4
+	CONFIG.C_ALL_INPUTS {0} \
+	CONFIG.C_ALL_OUTPUTS {0} \
+	CONFIG.C_GPIO_WIDTH {28} \
+	CONFIG.C_IS_DUAL {0} \
+] $axi_pin_header
 
-# Create instance: xlslice_header, and set properties
-set xlslice_header [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 xlslice_header ]
-set_property -dict [list \
-	CONFIG.DIN_WIDTH {13} \
-	CONFIG.DIN_FROM {12} \
-	CONFIG.DIN_TO {1} \
-    CONFIG.DOUT_WIDTH {12} \
-] $xlslice_header
+# Split the GPIO's I/O/T signals into the existing physical port names.
+add_files -norecurse [file join $scriptDir rtl cw305_header_iobuf.v]
+update_compile_order -fileset $src_set
+set header_iobuf [create_bd_cell -type module -reference cw305_header_iobuf header_iobuf]
 
 # disconnect usb interface - GPIO
 delete_bd_objs [get_bd_intf_nets usb_interface_0_axi_periph_M00_AXI]
-disconnect_bd_net /sys_clk_1 [get_bd_pins axi_led/s_axi_aclk]
-disconnect_bd_net /rst_sys_clk_peripheral_aresetn [get_bd_pins axi_led/s_axi_aresetn]
+disconnect_bd_net [get_bd_nets -of_objects [get_bd_pins axi_usr_dip_led/s_axi_aclk]] \
+	[get_bd_pins axi_usr_dip_led/s_axi_aclk]
+disconnect_bd_net [get_bd_nets -of_objects [get_bd_pins axi_usr_dip_led/s_axi_aresetn]] \
+	[get_bd_pins axi_usr_dip_led/s_axi_aresetn]
 
 # make new interface connection
 ## core related
-connect_bd_intf_net -intf_net VexRiscv_Core_0_M_DATA_AXI [get_bd_intf_pins VexRiscv_Core_0/M_DATA_AXI] [get_bd_intf_pins axi_smc_data/S00_AXI]
-connect_bd_intf_net -intf_net VexRiscv_Core_0_M_INST_AXI [get_bd_intf_pins VexRiscv_Core_0/M_INST_AXI] [get_bd_intf_pins axi_smc_inst/S00_AXI]
-connect_bd_intf_net -intf_net axi_dmem_ctrl_BRAM_PORTA [get_bd_intf_pins axi_dmem_ctrl/BRAM_PORTA] [get_bd_intf_pins dmem_gen/BRAM_PORTA]
-connect_bd_intf_net -intf_net axi_imem_ctrl_BRAM_PORTA [get_bd_intf_pins axi_imem_ctrl/BRAM_PORTA] [get_bd_intf_pins imem_gen/BRAM_PORTA]
-connect_bd_intf_net -intf_net axi_rom_ctrl_BRAM_PORTA [get_bd_intf_pins axi_rom_ctrl/BRAM_PORTA] [get_bd_intf_pins rom_gen/BRAM_PORTA]
-connect_bd_intf_net -intf_net axi_smc_inst_M00_AXI [get_bd_intf_pins axi_smc_inst/M00_AXI] [get_bd_intf_pins axi_imem_ctrl/S_AXI]
-connect_bd_intf_net -intf_net axi_smc_inst_M01_AXI [get_bd_intf_pins axi_smc_inst/M01_AXI] [get_bd_intf_pins axi_rom_ctrl/S_AXI]
+connect_bd_intf_net -intf_net VexRiscv_Core_0_M_DATA_AXI \
+	[get_bd_intf_pins VexRiscv_Core_0/M_DATA_AXI] \
+	[get_bd_intf_pins axi_smc_data/S00_AXI]
+connect_bd_intf_net -intf_net VexRiscv_Core_0_M_INST_AXI \
+	[get_bd_intf_pins VexRiscv_Core_0/M_INST_AXI] \
+	[get_bd_intf_pins axi_smc_inst/S00_AXI]
+connect_bd_intf_net -intf_net axi_dmem_ctrl_BRAM_PORTA \
+	[get_bd_intf_pins axi_dmem_ctrl/BRAM_PORTA] \
+	[get_bd_intf_pins dmem_gen/BRAM_PORTA]
+connect_bd_intf_net -intf_net axi_imem_ctrl_BRAM_PORTA \
+	[get_bd_intf_pins axi_imem_ctrl/BRAM_PORTA] \
+	[get_bd_intf_pins imem_gen/BRAM_PORTA]
+connect_bd_intf_net -intf_net axi_rom_ctrl_BRAM_PORTA \
+	[get_bd_intf_pins axi_rom_ctrl/BRAM_PORTA] \
+	[get_bd_intf_pins rom_gen/BRAM_PORTA]
+connect_bd_intf_net -intf_net axi_smc_inst_M00_AXI \
+	[get_bd_intf_pins axi_smc_inst/M00_AXI] \
+	[get_bd_intf_pins axi_imem_ctrl/S_AXI]
+connect_bd_intf_net -intf_net axi_smc_inst_M01_AXI \
+	[get_bd_intf_pins axi_smc_inst/M01_AXI] \
+	[get_bd_intf_pins axi_rom_ctrl/S_AXI]
 
-connect_bd_intf_net -intf_net axi_smc_data_M00_AXI [get_bd_intf_pins axi_smc_data/M00_AXI] [get_bd_intf_pins axi_dmem_ctrl/S_AXI]
-connect_bd_intf_net -intf_net axi_smc_data_M01_AXI [get_bd_intf_pins axi_smc_data/M01_AXI] [get_bd_intf_pins axi_led/S_AXI]
-connect_bd_intf_net -intf_net axi_smc_data_M02_AXI [get_bd_intf_pins axi_smc_data/M02_AXI] [get_bd_intf_pins axi_buffer_0/S_AXI]
-connect_bd_intf_net -intf_net axi_smc_data_M03_AXI [get_bd_intf_pins axi_smc_data/M03_AXI] [get_bd_intf_pins axi_lfsr_0/S00_AXI]
-connect_bd_intf_net -intf_net axi_smc_data_M04_AXI [get_bd_intf_pins axi_smc_data/M04_AXI] [get_bd_intf_pins axi_gpio_0/S_AXI]
+connect_bd_intf_net -intf_net axi_smc_data_M00_AXI \
+	[get_bd_intf_pins axi_smc_data/M00_AXI] \
+	[get_bd_intf_pins axi_dmem_ctrl/S_AXI]
+connect_bd_intf_net -intf_net axi_smc_data_M01_AXI \
+	[get_bd_intf_pins axi_smc_data/M01_AXI] \
+	[get_bd_intf_pins axi_usr_dip_led/S_AXI]
+connect_bd_intf_net -intf_net axi_smc_data_M02_AXI \
+	[get_bd_intf_pins axi_smc_data/M02_AXI] \
+	[get_bd_intf_pins axi_buffer_0/S_AXI]
+connect_bd_intf_net -intf_net axi_smc_data_M03_AXI \
+	[get_bd_intf_pins axi_smc_data/M03_AXI] \
+	[get_bd_intf_pins axi_lfsr_0/S00_AXI]
+connect_bd_intf_net -intf_net axi_smc_data_M04_AXI \
+	[get_bd_intf_pins axi_smc_data/M04_AXI] \
+	[get_bd_intf_pins axi_pin_header/S_AXI]
 
 
 ## to/from USB Interface
-connect_bd_intf_net -intf_net usb_interface_0_axi_periph_M00_AXI [get_bd_intf_pins usb_interface_0_axi_periph/M00_AXI] [get_bd_intf_pins VexRiscv_Core_0/S_CTRL_AXI]
-connect_bd_intf_net -intf_net usb_interface_0_axi_periph_M01_AXI [get_bd_intf_pins usb_interface_0_axi_periph/M01_AXI] [get_bd_intf_pins axi_smc_inst/S01_AXI]
-connect_bd_intf_net -intf_net usb_interface_0_axi_periph_M02_AXI [get_bd_intf_pins usb_interface_0_axi_periph/M02_AXI] [get_bd_intf_pins axi_smc_data/S01_AXI]
+connect_bd_intf_net -intf_net usb_interface_0_axi_periph_M00_AXI \
+	[get_bd_intf_pins usb_interface_0_axi_periph/M00_AXI] \
+	[get_bd_intf_pins VexRiscv_Core_0/S_CTRL_AXI]
+connect_bd_intf_net -intf_net usb_interface_0_axi_periph_M01_AXI \
+	[get_bd_intf_pins usb_interface_0_axi_periph/M01_AXI] \
+	[get_bd_intf_pins axi_smc_inst/S01_AXI]
+connect_bd_intf_net -intf_net usb_interface_0_axi_periph_M02_AXI \
+	[get_bd_intf_pins usb_interface_0_axi_periph/M02_AXI] \
+	[get_bd_intf_pins axi_smc_data/S01_AXI]
 
 ## Make new port connections
-connect_bd_net -net axi_gpio_0_gpio_io_o [get_bd_pins axi_gpio_0/gpio_io_o] [get_bd_pins xlslice_tio4/Din] [get_bd_pins xlslice_header/Din]
-connect_bd_net -net header_0 [get_bd_pins xlslice_tio4/Dout] [get_bd_ports TIO4]
-connect_bd_net -net tio4_0 [get_bd_pins xlslice_header/Dout] [get_bd_ports HEADER_OUT]
-connect_bd_net -net dipsw_0 [get_bd_ports DIP] [get_bd_pins axi_gpio_0/gpio2_io_i]
+foreach signal {i o t} {
+	connect_bd_net [get_bd_pins axi_pin_header/gpio_io_$signal] \
+		[get_bd_pins header_iobuf/gpio_$signal]
+}
+foreach port {HEADER_OUT CWIO_TIO1 CWIO_TIO2 CWIO_TIO3 CWIO_TIO4} {
+	connect_bd_net [get_bd_ports $port] [get_bd_pins header_iobuf/$port]
+}
 
 # connecting existing nets
 ## clock signals
-connect_bd_net -net core_clk [get_bd_pins pll/clk_out2] [get_bd_pins VexRiscv_Core_0/m_inst_axi_aclk] [get_bd_pins VexRiscv_Core_0/m_data_axi_aclk] [get_bd_pins axi_smc_data/aclk] [get_bd_pins axi_dmem_ctrl/s_axi_aclk] [get_bd_pins axi_smc_inst/aclk] [get_bd_pins axi_imem_ctrl/s_axi_aclk] [get_bd_pins axi_rom_ctrl/s_axi_aclk] [get_bd_pins axi_buffer_0/s_axi_aclk] [get_bd_pins axi_lfsr_0/s00_axi_aclk] [get_bd_pins axi_gpio_0/s_axi_aclk] [get_bd_pins axi_led/s_axi_aclk] [get_bd_pins usb_interface_0_axi_periph/M01_ACLK] [get_bd_pins usb_interface_0_axi_periph/M02_ACLK] [get_bd_pins rst_core_clk/slowest_sync_clk]
+connect_bd_net -net net_core_clk \
+	[get_bd_pins pll/clk_out2] \
+	[get_bd_pins VexRiscv_Core_0/m_inst_axi_aclk] \
+	[get_bd_pins VexRiscv_Core_0/m_data_axi_aclk] \
+	[get_bd_pins axi_smc_data/aclk] \
+	[get_bd_pins axi_dmem_ctrl/s_axi_aclk] \
+	[get_bd_pins axi_smc_inst/aclk] \
+	[get_bd_pins axi_imem_ctrl/s_axi_aclk] \
+	[get_bd_pins axi_rom_ctrl/s_axi_aclk] \
+	[get_bd_pins axi_buffer_0/s_axi_aclk] \
+	[get_bd_pins axi_lfsr_0/s00_axi_aclk] \
+	[get_bd_pins axi_usr_dip_led/s_axi_aclk] \
+	[get_bd_pins axi_pin_header/s_axi_aclk] \
+	[get_bd_pins usb_interface_0_axi_periph/M01_ACLK] \
+	[get_bd_pins usb_interface_0_axi_periph/M02_ACLK] \
+	[get_bd_pins rst_core_clk/slowest_sync_clk]
 
-connect_bd_net [get_bd_pins pll/clk_out1] [get_bd_pins VexRiscv_Core_0/s_ctrl_axi_aclk]
+connect_bd_net \
+	[get_bd_pins pll/clk_out1] \
+	[get_bd_pins VexRiscv_Core_0/s_ctrl_axi_aclk]
 
 ## reset signals
-connect_bd_net [get_bd_pins rst_core_clk/peripheral_aresetn] [get_bd_pins VexRiscv_Core_0/m_data_axi_aresetn] [get_bd_pins axi_dmem_ctrl/s_axi_aresetn] [get_bd_pins axi_smc_data/aresetn] [get_bd_pins VexRiscv_Core_0/m_inst_axi_aresetn] [get_bd_pins axi_imem_ctrl/s_axi_aresetn] [get_bd_pins axi_rom_ctrl/s_axi_aresetn] [get_bd_pins axi_smc_inst/aresetn] [get_bd_pins axi_buffer_0/s_axi_aresetn] [get_bd_pins axi_lfsr_0/s00_axi_aresetn] [get_bd_pins axi_gpio_0/s_axi_aresetn] [get_bd_pins axi_led/s_axi_aresetn]  [get_bd_pins usb_interface_0_axi_periph/M01_ARESETN] [get_bd_pins usb_interface_0_axi_periph/M02_ARESETN]
+connect_bd_net \
+	[get_bd_pins rst_core_clk/peripheral_aresetn] \
+	[get_bd_pins VexRiscv_Core_0/m_data_axi_aresetn] \
+	[get_bd_pins axi_dmem_ctrl/s_axi_aresetn] \
+	[get_bd_pins axi_smc_data/aresetn] \
+	[get_bd_pins VexRiscv_Core_0/m_inst_axi_aresetn] \
+	[get_bd_pins axi_imem_ctrl/s_axi_aresetn] \
+	[get_bd_pins axi_rom_ctrl/s_axi_aresetn] \
+	[get_bd_pins axi_smc_inst/aresetn] \
+	[get_bd_pins axi_buffer_0/s_axi_aresetn] \
+	[get_bd_pins axi_lfsr_0/s00_axi_aresetn] \
+	[get_bd_pins axi_usr_dip_led/s_axi_aresetn] \
+	[get_bd_pins axi_pin_header/s_axi_aresetn] \
+	[get_bd_pins usb_interface_0_axi_periph/M01_ARESETN] \
+	[get_bd_pins usb_interface_0_axi_periph/M02_ARESETN]
 
-connect_bd_net [get_bd_pins rst_sys_clk/peripheral_aresetn] [get_bd_pins VexRiscv_Core_0/s_ctrl_axi_aresetn]
+connect_bd_net \
+	[get_bd_pins rst_sys_clk/peripheral_aresetn] \
+	[get_bd_pins VexRiscv_Core_0/s_ctrl_axi_aresetn]
 
-connect_bd_net [get_bd_ports RESET_N] [get_bd_pins rst_core_clk/ext_reset_in]
-connect_bd_net [get_bd_pins usb_interface_0/sw_reset_n] [get_bd_pins rst_core_clk/aux_reset_in]
-connect_bd_net [get_bd_pins pll/locked] [get_bd_pins rst_core_clk/dcm_locked]
+connect_bd_net \
+	[get_bd_ports RESET_N] \
+	[get_bd_pins rst_core_clk/ext_reset_in]
+connect_bd_net \
+	[get_bd_pins usb_interface_0/sw_reset_n] \
+	[get_bd_pins rst_core_clk/aux_reset_in]
+connect_bd_net \
+	[get_bd_pins pll/locked] \
+	[get_bd_pins rst_core_clk/dcm_locked]
 
 # Create address segments
-assign_bd_address -offset 0x40000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces usb_interface_0/M00_AXI] [get_bd_addr_segs VexRiscv_Core_0/S_CTRL_AXI/S_CTRL_AXI_reg] -force
-assign_bd_address -offset 0xA2000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces usb_interface_0/M00_AXI] [get_bd_addr_segs axi_buffer_0/S_AXI/S_AXI_reg] -force
-assign_bd_address -offset 0x82000000 -range 0x00040000 -target_address_space [get_bd_addr_spaces usb_interface_0/M00_AXI] [get_bd_addr_segs axi_dmem_ctrl/S_AXI/Mem0] -force
-assign_bd_address -offset 0xA0000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces controller_AXI_0/M_AXI] [get_bd_addr_segs axi_led/S_AXI/Reg] -force
-assign_bd_address -offset 0xA1000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces usb_interface_0/M00_AXI] [get_bd_addr_segs axi_gpio_0/S_AXI/Reg] -force
-assign_bd_address -offset 0x81000000 -range 0x00020000 -target_address_space [get_bd_addr_spaces usb_interface_0/M00_AXI] [get_bd_addr_segs axi_imem_ctrl/S_AXI/Mem0] -force
-assign_bd_address -offset 0xA3000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces usb_interface_0/M00_AXI] [get_bd_addr_segs axi_lfsr_0/S00_AXI/S00_AXI_reg] -force
+assign_bd_address -offset 0x40000000 -range 0x00010000 -target_address_space \
+	[get_bd_addr_spaces usb_interface_0/M00_AXI] \
+	[get_bd_addr_segs VexRiscv_Core_0/S_CTRL_AXI/S_CTRL_AXI_reg] -force
+assign_bd_address -offset 0xA2000000 -range 0x00010000 -target_address_space \
+	[get_bd_addr_spaces usb_interface_0/M00_AXI] \
+	[get_bd_addr_segs axi_buffer_0/S_AXI/S_AXI_reg] -force
+assign_bd_address -offset 0x82000000 -range 0x00040000 -target_address_space \
+	[get_bd_addr_spaces usb_interface_0/M00_AXI] \
+	[get_bd_addr_segs axi_dmem_ctrl/S_AXI/Mem0] -force
+assign_bd_address -offset 0xA1000000 -range 0x00010000 -target_address_space \
+	[get_bd_addr_spaces usb_interface_0/M00_AXI] \
+	[get_bd_addr_segs axi_pin_header/S_AXI/Reg] -force
+assign_bd_address -offset 0xC0000000 -range 0x00010000 -target_address_space \
+	[get_bd_addr_spaces usb_interface_0/M00_AXI] \
+	[get_bd_addr_segs axi_usr_dip_led/S_AXI/Reg] -force
+assign_bd_address -offset 0x81000000 -range 0x00020000 -target_address_space \
+	[get_bd_addr_spaces usb_interface_0/M00_AXI] \
+	[get_bd_addr_segs axi_imem_ctrl/S_AXI/Mem0] -force
+assign_bd_address -offset 0xA3000000 -range 0x00010000 -target_address_space \
+	[get_bd_addr_spaces usb_interface_0/M00_AXI] \
+	[get_bd_addr_segs axi_lfsr_0/S00_AXI/S00_AXI_reg] -force
 
-assign_bd_address -offset 0xA2000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] [get_bd_addr_segs axi_buffer_0/S_AXI/S_AXI_reg] -force
-assign_bd_address -offset 0x82000000 -range 0x00040000 -target_address_space [get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] [get_bd_addr_segs axi_dmem_ctrl/S_AXI/Mem0] -force
-assign_bd_address -offset 0xA0000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] [get_bd_addr_segs axi_led/S_AXI/Reg] -force
-assign_bd_address -offset 0xA1000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] [get_bd_addr_segs axi_gpio_0/S_AXI/Reg] -force
-assign_bd_address -offset 0xA3000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] [get_bd_addr_segs axi_lfsr_0/S00_AXI/S00_AXI_reg] -force
-assign_bd_address -offset 0x80000000 -range 0x00002000 -target_address_space [get_bd_addr_spaces VexRiscv_Core_0/M_INST_AXI] [get_bd_addr_segs axi_rom_ctrl/S_AXI/Mem0] -force
-assign_bd_address -offset 0x81000000 -range 0x00020000 -target_address_space [get_bd_addr_spaces VexRiscv_Core_0/M_INST_AXI] [get_bd_addr_segs axi_imem_ctrl/S_AXI/Mem0] -force
+assign_bd_address -offset 0xA2000000 -range 0x00010000 -target_address_space \
+	[get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] \
+	[get_bd_addr_segs axi_buffer_0/S_AXI/S_AXI_reg] -force
+assign_bd_address -offset 0x82000000 -range 0x00040000 -target_address_space \
+	[get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] \
+	[get_bd_addr_segs axi_dmem_ctrl/S_AXI/Mem0] -force
+assign_bd_address -offset 0xA0000000 -range 0x00010000 -target_address_space \
+	[get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] \
+	[get_bd_addr_segs axi_usr_dip_led/S_AXI/Reg] -force
+assign_bd_address -offset 0xA1000000 -range 0x00010000 -target_address_space \
+	[get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] \
+	[get_bd_addr_segs axi_pin_header/S_AXI/Reg] -force
+assign_bd_address -offset 0xA3000000 -range 0x00010000 -target_address_space \
+	[get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] \
+	[get_bd_addr_segs axi_lfsr_0/S00_AXI/S00_AXI_reg] -force
+assign_bd_address -offset 0x80000000 -range 0x00002000 -target_address_space \
+	[get_bd_addr_spaces VexRiscv_Core_0/M_INST_AXI] \
+	[get_bd_addr_segs axi_rom_ctrl/S_AXI/Mem0] -force
+assign_bd_address -offset 0x81000000 -range 0x00020000 -target_address_space \
+	[get_bd_addr_spaces VexRiscv_Core_0/M_INST_AXI] \
+	[get_bd_addr_segs axi_imem_ctrl/S_AXI/Mem0] -force
 
 # Restore current instance
 current_bd_instance $oldCurInst
 
+validate_bd_design
 save_bd_design
+set wrapper_path [make_wrapper -files [get_files ${design_name}.bd] -top -force]
+if { [llength [get_files -quiet $wrapper_path]] == 0 } {
+	add_files -norecurse -fileset $src_set $wrapper_path
+}
+update_compile_order -fileset $src_set

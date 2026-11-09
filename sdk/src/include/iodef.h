@@ -1,17 +1,18 @@
 /*
-*    Copyright (C) 2023 The University of Tokyo
+*    Copyright (C) 2026 University of Tsukuba
 *    
 *    File:          /sdk/src/include/iodef.h
-*    Project:       expr-riscv
-*    Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
-*    Created Date:  07-12-2023 08:51:43
-*    Last Modified: 04-03-2025 04:49:38
+*    Project:       VexRiscv_SCA
+*    Author:        Takuya Kojima in University of Tsukuba (tkojima@lila.cs.tsukuba.ac.jp)
+*    Created Date:  09-11-2026 19:03:35
+*    Last Modified: 09-11-2026 22:00:12
 */
 
-#define LED_BASE_ADDR		0xA0000000
-#define GPIO_BASE_ADDR		0xA1000000
-#define BUFFER_BASE_ADDR	0xA2000000
-#define LFSR_BASE_ADDR		0xA3000000
+
+#define GPIO_BASE_ADDR			0xA0000000
+#define PIN_HEADER_BASE_ADDR	0xA1000000
+#define BUFFER_BASE_ADDR		0xA2000000
+#define LFSR_BASE_ADDR			0xA3000000
 
 #define BIT_FIELDS_10 \
     X(0)  \
@@ -40,6 +41,27 @@
 	X(11) \
 	X(12)
 
+#define BIT_FIELDS_16 \
+    BIT_FIELDS_13 \
+    X(13) \
+    X(14) \
+    X(15)
+
+#define BIT_FIELDS_28 \
+    BIT_FIELDS_16 \
+    X(16) \
+    X(17) \
+    X(18) \
+    X(19) \
+    X(20) \
+    X(21) \
+    X(22) \
+    X(23) \
+    X(24) \
+    X(25) \
+    X(26) \
+    X(27)
+
 #define BIT_FIELDS_8 \
 	X(0)  \
 	X(1)  \
@@ -64,49 +86,18 @@
 
 #if defined(__SAKURA_X_TARGET__)
 #define LED_COUNT 10
+#define PIN_HEADER_COUNT 10
 #elif defined(__CW305_TARGET__)
 #define LED_COUNT 3
+#define PIN_HEADER_COUNT 28
 #else
 #error "Target board is not defined or unknown"
 #endif
 
-// 10bit LED or 4bit LED
-typedef union
-{
-	struct {
-		#define X(n) unsigned int led##n : 1;
-		#if defined(__SAKURA_X_TARGET__)
-		BIT_FIELDS_10
-		#elif defined(__CW305_TARGET__)
-		BIT_FIELDS_3
-		#endif
-		#undef X
-	} __attribute__((__packed__)) bits;
-	unsigned int data;
-} led_ctrl_t;
-
-
-
-#define LED ((volatile led_ctrl_t*)LED_BASE_ADDR)
-
 
 // Xilinx AXI GPIO IP
 typedef struct {
-	// output only (header pin)
-	union {
-		struct {
-			#define X(n) unsigned int out##n : 1;
-			#if defined(__SAKURA_X_TARGET__)
-			BIT_FIELDS_10
-			#elif defined(__CW305_TARGET__)
-			BIT_FIELDS_13
-			#endif
-			#undef X
-		} __attribute__((__packed__)) bits;
-		unsigned int data;
-	} gpio_out_data;
-	unsigned int gpio_tri;		// not used in this design
-	// input only (dip switch)
+	// channel 1: DIP switch input
 	union {
 		struct {
 			#define X(n) unsigned int in##n : 1;
@@ -118,12 +109,58 @@ typedef struct {
 			#undef X
 		} __attribute__((__packed__)) bits;
 		unsigned int data;
-	} gpio_in_data;
+	} dip_data;
+	unsigned int gpio_tri;		// not used in this design
+	// channel 2: LED output
+	union {
+		struct {
+			#define X(n) unsigned int out##n : 1;
+			#if defined(__SAKURA_X_TARGET__)
+			BIT_FIELDS_10
+			#elif defined(__CW305_TARGET__)
+			BIT_FIELDS_3
+			#endif
+			#undef X
+		} __attribute__((__packed__)) bits;
+		unsigned int data;
+	} led_data;
 	unsigned int gpio2_tri;		// not used in this design
 } __attribute__((__packed__)) gpio_ctrl_t;
 
 
 #define GPIO ((volatile gpio_ctrl_t*)GPIO_BASE_ADDR)
+
+typedef struct {
+	// channel 1: tri-state I/O for pin header
+	union {
+		struct {
+			#define X(n) unsigned int data##n : 1;
+			#if defined(__SAKURA_X_TARGET__)
+			BIT_FIELDS_10
+			#elif defined(__CW305_TARGET__)
+			BIT_FIELDS_28
+			#endif
+			#undef X
+		} __attribute__((__packed__)) bits;
+		unsigned int data;
+	} pin_header_data;
+	union {
+		struct {
+			#define X(n) unsigned int mode##n : 1;
+			#if defined(__SAKURA_X_TARGET__)
+			BIT_FIELDS_10
+			#elif defined(__CW305_TARGET__)
+			BIT_FIELDS_28
+			#endif
+			#undef X
+		} __attribute__((__packed__)) bits;
+		unsigned int data;
+	} pin_header_tri;
+} __attribute__((__packed__)) pin_header_ctrl_t;
+
+
+#define PIN_HEADER ((volatile pin_header_ctrl_t*)PIN_HEADER_BASE_ADDR)
+
 
 // dual channel buffer for serial-like communication b/w VexRiscv and Spartan6()
 

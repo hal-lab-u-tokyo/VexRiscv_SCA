@@ -6,7 +6,7 @@
 *    Project:       expr-riscv
 *    Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
 *    Created Date:  07-12-2023 09:03:10
-*    Last Modified: 01-03-2025 17:10:28
+*    Last Modified: 09-11-2026 20:41:41
 */
 
 
@@ -50,7 +50,13 @@ extern void led_off(int pos);
 extern void led_all_on();
 extern void led_all_off();
 
+typedef enum {
+	PIN_MODE_INPUT = 1,
+	PIN_MODE_OUTPUT = 0
+} pinMode_t;
+extern void pinMode(int pos, pinMode_t mode);
 extern void pinHeaderWrite(int pos, int val);
+extern int pinHeaderRead(int pos);
 extern int dipSwitchRead(int pos);
 
 
