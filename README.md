@@ -23,7 +23,6 @@ If you want to customize the core configuration, please modify the [CpuConfig.sc
 As peripheral modules, pseudo-random number generators based on LFSR, serial-like communication modules, and GPIO.
 The GPIO is connected to onboard LED, pin headers, and DIP switches.
 Therefore, it can be used for triggering the oscilloscope.
-For CW305 and CW310 FPGA board, TIO4 is connected to the LSB of the GPIO.
 An external host PC can also communicate with the FPGA through an AXI4 interconnect.
 A program binary is also initilized via this interconnect.
 The VexRiscV core has an external host interface to launch the core.
@@ -69,8 +68,8 @@ The following implementation results are obtained with Vivado 2023.2, specifying
 
 || Slice LUTs | Slice Registers | BRAMs | DSPs |
 |:-:|:-:|:-:|:-:|:-:|
-Total | 14911 (14.71%) | 16491 (8.13%) | 138 (42.46%) | 7 (1.17%)  |
-VexRiscv Core | 3962 (3.91%) | 3408 (1.68%)| 8 (2.46%) | 7 (1.17%) |
+Total | 14858 (14.65%) | 16180 (7.98%) | 138 (42.46%) | 7 (1.17%)  |
+VexRiscv Core | 3980 (3.93%) | 3408 (1.68%)| 8 (2.46%) | 7 (1.17%) |
 
 ### CW305 FPGA board
 * Default memory configuration:
@@ -80,8 +79,8 @@ VexRiscv Core | 3962 (3.91%) | 3408 (1.68%)| 8 (2.46%) | 7 (1.17%) |
 
 || Slice LUTs | Slice Registers | BRAMs | DSPs |
 |:-:|:-:|:-:|:-:|:-:|
-Total | 15492 (24.44%) | 17805 (14.04%) | 106 (78.52%) | 7 (2.92%)  |
-VexRiscv Core | 3962 (6.25%) | 3408 (2.69%)| 8 (5.93%) | 7 (2.92%) |
+Total | 15446 (24.36%) | 17749 (14.00%) | 106 (78.52%) | 7 (2.92%)  |
+VexRiscv Core | 3980 (6.28%) | 3408 (2.69%)| 8 (5.93%) | 7 (2.92%) |
 
 
 # Included IPs
