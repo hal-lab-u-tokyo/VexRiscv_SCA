@@ -117,11 +117,6 @@ set_property -dict [list \
 
 # Create instance: VexRiscv_Core_0, and set properties
 set VexRiscv_Core_0 [ create_bd_cell -type ip -vlnv user.org:user:VexRiscv_Core:1.0 VexRiscv_Core_0 ]
-foreach axi_bus {M_INST_AXI M_DATA_AXI} {
-	foreach user_channel {AW AR W R B} {
-		set_property CONFIG.C_${axi_bus}_${user_channel}USER_WIDTH {0} $VexRiscv_Core_0
-	}
-}
 
 # Create instance: axi_smc_data, and set properties
 set axi_smc_data [ create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 axi_smc_data ]

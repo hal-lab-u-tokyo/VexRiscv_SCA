@@ -120,13 +120,6 @@ set_property -dict [list \
 
 # Create instance: VexRiscv_Core_0, and set properties
 set VexRiscv_Core_0 [ create_bd_cell -type ip -vlnv user.org:user:VexRiscv_Core:1.0 VexRiscv_Core_0 ]
-# USER sidebands are unused by the core. The packaged IP defaults to one
-# bit, which is incompatible with SmartConnect's byte-wise RUSER/WUSER.
-foreach axi_bus {M_INST_AXI M_DATA_AXI} {
-	foreach user_channel {AW AR W R B} {
-		set_property CONFIG.C_${axi_bus}_${user_channel}USER_WIDTH {0} $VexRiscv_Core_0
-	}
-}
 
 # Create instance: axi_smc_data, and set properties
 set axi_smc_data [ create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 axi_smc_data ]
@@ -134,7 +127,6 @@ set_property -dict [list \
 	CONFIG.NUM_MI {5} \
 	CONFIG.NUM_SI {2} \
 ] $axi_smc_data
-
 
 # Create instance: rst_pll_core, and set properties
 set rst_pll_core [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_pll_core ]
