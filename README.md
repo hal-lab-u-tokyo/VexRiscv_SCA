@@ -237,7 +237,7 @@ The `SDK_BUILD_TARGET` option specifies the target board for the SDK. The defaul
 The `SDK_DEFAULT_C_COMPILER` option specifies the C compiler to be used. The default value is `gcc`. If you want to use `clang`, specify `clang` as the value.
 Please ensure that the `clang` command is available in your PATH.
 
-## Option 2: Using provided Dockerfile
+## Option 2: Building the SDK with Dockerfile (recommended)
 This repository provides a Dockerfile to build the SDK with the provided Dockerfile.
 The following is an example of how to build the SDK with the Dockerfile.
 
@@ -256,6 +256,24 @@ The Dockerfile builds all configurations of the SDK, including the `SAKURA-X` an
 * `/opt/vexriscv-sca-sdk/sakura-x-clang`: clang for SAKURA-X board
 * `/opt/vexriscv-sca-sdk/cw305-gcc`: gcc for CW305 board
 * `/opt/vexriscv-sca-sdk/cw305-clang`: clang for CW305 board
+
+## Option 3: Building the SDK with Apptainer/Singularity (recommended)
+This repository also provides an Apptainer definition file to build the SDK with the provided Apptainer definition file.
+As for the Apptainer, UID mapping and volume mounting are automatically handled, so you can use the SDK without any additional configuration.
+Because of no layer caching, apptainer build the entire steps every time.
+To avoid multiple builds of riscv-gnu-toolchain and llvm, separate definition files are provided for building the toolchain and SDK.
+Therefore, building step is divided into two steps: building the toolchain and building the SDK.
+When you modify the SDK source code, you can skip the toolchain build step and only build the SDK.
+
+```bash
+apptainer build toolchain.sif container.def
+apptainer build vexriscv_sca_sdk.sif container.def
+apptainer run --cleanenv \
+    --env SDK_DIR=<installed sdk path (see above)> \
+    vexriscv_sca_sdk.sif
+```
+SDK installation paths are the same as those in the Dockerfile.
+Instead of `apptainer run`, you can also use `apptainer shell` to enter the container and use the SDK interactively.
 
 # Create a new application
 Please create a c source file app_name.c and Makefile as follows.

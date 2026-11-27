@@ -1,0 +1,53 @@
+Bootstrap: localimage
+From: toolchain.sif
+
+%labels
+    maintainer Takuya Kojima (tkojima@lila.cs.tsukuba.ac.jp)
+
+%files
+    ./sdk /usr/src/vexriscv-sca-sdk
+
+%arguments
+    RELEASE_VERSION="2026.10.29"
+    LLVM_VERSION="llvmorg-23.1.5"
+
+%post
+    set -e
+
+    # Configure toolchain paths
+    export PATH="/opt/riscv/bin:/opt/llvm/bin:${PATH}"
+
+    # Build SDKs
+    for TARGET in SAKURA-X CW305; do
+        for COMPILER in gcc clang; do
+            TARGET_LOWER=$(echo "$TARGET" | tr '[:upper:]' '[:lower:]')
+
+            mkdir -p /tmp/build
+            cd /tmp/build
+
+            cmake \
+                -DCMAKE_INSTALL_PREFIX="/opt/vexriscv-sca-sdk/${TARGET_LOWER}-${COMPILER}" \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DSDK_BUILD_TARGET="${TARGET}" \
+                -DSDK_DEFAULT_C_COMPILER="${COMPILER}" \
+                /usr/src/vexriscv-sca-sdk
+
+            cmake --build . -j$(nproc)
+            cmake --install .
+
+            cd /tmp
+            rm -rf /tmp/build
+        done
+    done
+
+
+%environment
+    # default environment variables.
+    export SDK_DIR="/opt/vexriscv-sca-sdk/sakura-x-gcc"
+
+%runscript
+    if [ "$#" -eq 0 ]; then
+        exec /bin/bash
+    else
+        exec "$@"
+    fi

@@ -12,6 +12,8 @@ cw305-vexriscv
 bootloader/*.o
 bootloader/*.elf
 
+# Singularity Image Format
+*.sif
 
 ### XilinxISE template
 # intermediate build files
