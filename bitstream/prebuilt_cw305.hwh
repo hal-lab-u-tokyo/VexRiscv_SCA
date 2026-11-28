@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
-<EDKSYSTEM EDWVERSION="1.2" TIMESTAMP="Mon Nov  9 23:01:15 2026" VIVADOVERSION="2025.2">
+<EDKSYSTEM EDWVERSION="1.2" TIMESTAMP="Fri Nov 27 20:36:02 2026" VIVADOVERSION="2025.2">
 
   <SYSTEMINFO ARCH="artix7" DEVICE="7a100t" NAME="main" PACKAGE="ftg256" SPEEDGRADE="-2"/>
 
@@ -101,25 +101,25 @@
       </ADDRESSBLOCKS>
       <PARAMETERS>
         <PARAMETER NAME="C_M_DATA_AXI_ADDR_WIDTH" VALUE="32"/>
-        <PARAMETER NAME="C_M_DATA_AXI_ARUSER_WIDTH" VALUE="0"/>
-        <PARAMETER NAME="C_M_DATA_AXI_AWUSER_WIDTH" VALUE="0"/>
+        <PARAMETER NAME="C_M_DATA_AXI_ARUSER_WIDTH" VALUE="1"/>
+        <PARAMETER NAME="C_M_DATA_AXI_AWUSER_WIDTH" VALUE="1"/>
         <PARAMETER NAME="C_M_DATA_AXI_BURST_LEN" VALUE="16"/>
-        <PARAMETER NAME="C_M_DATA_AXI_BUSER_WIDTH" VALUE="0"/>
+        <PARAMETER NAME="C_M_DATA_AXI_BUSER_WIDTH" VALUE="1"/>
         <PARAMETER NAME="C_M_DATA_AXI_DATA_WIDTH" VALUE="32"/>
         <PARAMETER NAME="C_M_DATA_AXI_ID_WIDTH" VALUE="1"/>
-        <PARAMETER NAME="C_M_DATA_AXI_RUSER_WIDTH" VALUE="0"/>
+        <PARAMETER NAME="C_M_DATA_AXI_RUSER_WIDTH" VALUE="1"/>
         <PARAMETER NAME="C_M_DATA_AXI_TARGET_SLAVE_BASE_ADDR" VALUE="0x40000000"/>
-        <PARAMETER NAME="C_M_DATA_AXI_WUSER_WIDTH" VALUE="0"/>
+        <PARAMETER NAME="C_M_DATA_AXI_WUSER_WIDTH" VALUE="1"/>
         <PARAMETER NAME="C_M_INST_AXI_ADDR_WIDTH" VALUE="32"/>
-        <PARAMETER NAME="C_M_INST_AXI_ARUSER_WIDTH" VALUE="0"/>
-        <PARAMETER NAME="C_M_INST_AXI_AWUSER_WIDTH" VALUE="0"/>
+        <PARAMETER NAME="C_M_INST_AXI_ARUSER_WIDTH" VALUE="1"/>
+        <PARAMETER NAME="C_M_INST_AXI_AWUSER_WIDTH" VALUE="1"/>
         <PARAMETER NAME="C_M_INST_AXI_BURST_LEN" VALUE="16"/>
-        <PARAMETER NAME="C_M_INST_AXI_BUSER_WIDTH" VALUE="0"/>
+        <PARAMETER NAME="C_M_INST_AXI_BUSER_WIDTH" VALUE="1"/>
         <PARAMETER NAME="C_M_INST_AXI_DATA_WIDTH" VALUE="32"/>
         <PARAMETER NAME="C_M_INST_AXI_ID_WIDTH" VALUE="1"/>
-        <PARAMETER NAME="C_M_INST_AXI_RUSER_WIDTH" VALUE="0"/>
+        <PARAMETER NAME="C_M_INST_AXI_RUSER_WIDTH" VALUE="1"/>
         <PARAMETER NAME="C_M_INST_AXI_TARGET_SLAVE_BASE_ADDR" VALUE="0x40000000"/>
-        <PARAMETER NAME="C_M_INST_AXI_WUSER_WIDTH" VALUE="0"/>
+        <PARAMETER NAME="C_M_INST_AXI_WUSER_WIDTH" VALUE="1"/>
         <PARAMETER NAME="C_S_CTRL_AXI_ADDR_WIDTH" VALUE="4"/>
         <PARAMETER NAME="C_S_CTRL_AXI_DATA_WIDTH" VALUE="32"/>
         <PARAMETER NAME="Component_Name" VALUE="main_VexRiscv_Core_0_0"/>
@@ -188,6 +188,11 @@
             <CONNECTION INSTANCE="axi_smc_data" PORT="S00_AXI_arsize"/>
           </CONNECTIONS>
         </PORT>
+        <PORT DIR="O" LEFT="0" NAME="m_data_axi_aruser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_aruser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="axi_smc_data" PORT="S00_AXI_aruser"/>
+          </CONNECTIONS>
+        </PORT>
         <PORT DIR="O" NAME="m_data_axi_arvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_arvalid">
           <CONNECTIONS>
             <CONNECTION INSTANCE="axi_smc_data" PORT="S00_AXI_arvalid"/>
@@ -243,6 +248,11 @@
             <CONNECTION INSTANCE="axi_smc_data" PORT="S00_AXI_awsize"/>
           </CONNECTIONS>
         </PORT>
+        <PORT DIR="O" LEFT="0" NAME="m_data_axi_awuser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_awuser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="axi_smc_data" PORT="S00_AXI_awuser"/>
+          </CONNECTIONS>
+        </PORT>
         <PORT DIR="O" NAME="m_data_axi_awvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_awvalid">
           <CONNECTIONS>
             <CONNECTION INSTANCE="axi_smc_data" PORT="S00_AXI_awvalid"/>
@@ -261,6 +271,11 @@
         <PORT DIR="I" LEFT="1" NAME="m_data_axi_bresp" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_bresp">
           <CONNECTIONS>
             <CONNECTION INSTANCE="axi_smc_data" PORT="S00_AXI_bresp"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="0" NAME="m_data_axi_buser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_buser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="axi_smc_data" PORT="S00_AXI_buser"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="I" NAME="m_data_axi_bvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_bvalid">
@@ -383,6 +398,11 @@
             <CONNECTION INSTANCE="axi_smc_inst" PORT="S00_AXI_arsize"/>
           </CONNECTIONS>
         </PORT>
+        <PORT DIR="O" LEFT="0" NAME="m_inst_axi_aruser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_aruser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="axi_smc_inst" PORT="S00_AXI_aruser"/>
+          </CONNECTIONS>
+        </PORT>
         <PORT DIR="O" NAME="m_inst_axi_arvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_arvalid">
           <CONNECTIONS>
             <CONNECTION INSTANCE="axi_smc_inst" PORT="S00_AXI_arvalid"/>
@@ -438,6 +458,11 @@
             <CONNECTION INSTANCE="axi_smc_inst" PORT="S00_AXI_awsize"/>
           </CONNECTIONS>
         </PORT>
+        <PORT DIR="O" LEFT="0" NAME="m_inst_axi_awuser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_awuser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="axi_smc_inst" PORT="S00_AXI_awuser"/>
+          </CONNECTIONS>
+        </PORT>
         <PORT DIR="O" NAME="m_inst_axi_awvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_awvalid">
           <CONNECTIONS>
             <CONNECTION INSTANCE="axi_smc_inst" PORT="S00_AXI_awvalid"/>
@@ -456,6 +481,11 @@
         <PORT DIR="I" LEFT="1" NAME="m_inst_axi_bresp" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_bresp">
           <CONNECTIONS>
             <CONNECTION INSTANCE="axi_smc_inst" PORT="S00_AXI_bresp"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="0" NAME="m_inst_axi_buser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_buser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="axi_smc_inst" PORT="S00_AXI_buser"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="I" NAME="m_inst_axi_bvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_bvalid">
@@ -683,9 +713,9 @@
         </BUSINTERFACE>
         <BUSINTERFACE BUSNAME="VexRiscv_Core_0_M_DATA_AXI" DATAWIDTH="32" NAME="M_DATA_AXI" TYPE="MASTER" VLNV="xilinx.com:interface:aximm:1.0">
           <PARAMETER NAME="ADDR_WIDTH" VALUE="32"/>
-          <PARAMETER NAME="ARUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="AWUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="BUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="ARUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="AWUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="BUSER_WIDTH" VALUE="1"/>
           <PARAMETER NAME="CLK_DOMAIN" VALUE="/pll_clk_out1"/>
           <PARAMETER NAME="DATA_WIDTH" VALUE="32"/>
           <PARAMETER NAME="FREQ_HZ" VALUE="100000000"/>
@@ -709,11 +739,11 @@
           <PARAMETER NAME="PROTOCOL" VALUE="AXI4"/>
           <PARAMETER NAME="READ_WRITE_MODE" VALUE="READ_WRITE"/>
           <PARAMETER NAME="RUSER_BITS_PER_BYTE" VALUE="0"/>
-          <PARAMETER NAME="RUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="RUSER_WIDTH" VALUE="1"/>
           <PARAMETER NAME="SUPPORTS_NARROW_BURST" VALUE="0"/>
           <PARAMETER NAME="WIZ_DATA_WIDTH" VALUE="32"/>
           <PARAMETER NAME="WUSER_BITS_PER_BYTE" VALUE="0"/>
-          <PARAMETER NAME="WUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="WUSER_WIDTH" VALUE="1"/>
           <PORTMAPS>
             <PORTMAP LOGICAL="ARADDR" PHYSICAL="m_data_axi_araddr"/>
             <PORTMAP LOGICAL="ARBURST" PHYSICAL="m_data_axi_arburst"/>
@@ -725,6 +755,7 @@
             <PORTMAP LOGICAL="ARQOS" PHYSICAL="m_data_axi_arqos"/>
             <PORTMAP LOGICAL="ARREADY" PHYSICAL="m_data_axi_arready"/>
             <PORTMAP LOGICAL="ARSIZE" PHYSICAL="m_data_axi_arsize"/>
+            <PORTMAP LOGICAL="ARUSER" PHYSICAL="m_data_axi_aruser"/>
             <PORTMAP LOGICAL="ARVALID" PHYSICAL="m_data_axi_arvalid"/>
             <PORTMAP LOGICAL="AWADDR" PHYSICAL="m_data_axi_awaddr"/>
             <PORTMAP LOGICAL="AWBURST" PHYSICAL="m_data_axi_awburst"/>
@@ -736,10 +767,12 @@
             <PORTMAP LOGICAL="AWQOS" PHYSICAL="m_data_axi_awqos"/>
             <PORTMAP LOGICAL="AWREADY" PHYSICAL="m_data_axi_awready"/>
             <PORTMAP LOGICAL="AWSIZE" PHYSICAL="m_data_axi_awsize"/>
+            <PORTMAP LOGICAL="AWUSER" PHYSICAL="m_data_axi_awuser"/>
             <PORTMAP LOGICAL="AWVALID" PHYSICAL="m_data_axi_awvalid"/>
             <PORTMAP LOGICAL="BID" PHYSICAL="m_data_axi_bid"/>
             <PORTMAP LOGICAL="BREADY" PHYSICAL="m_data_axi_bready"/>
             <PORTMAP LOGICAL="BRESP" PHYSICAL="m_data_axi_bresp"/>
+            <PORTMAP LOGICAL="BUSER" PHYSICAL="m_data_axi_buser"/>
             <PORTMAP LOGICAL="BVALID" PHYSICAL="m_data_axi_bvalid"/>
             <PORTMAP LOGICAL="RDATA" PHYSICAL="m_data_axi_rdata"/>
             <PORTMAP LOGICAL="RID" PHYSICAL="m_data_axi_rid"/>
@@ -756,9 +789,9 @@
         </BUSINTERFACE>
         <BUSINTERFACE BUSNAME="VexRiscv_Core_0_M_INST_AXI" DATAWIDTH="32" NAME="M_INST_AXI" TYPE="MASTER" VLNV="xilinx.com:interface:aximm:1.0">
           <PARAMETER NAME="ADDR_WIDTH" VALUE="32"/>
-          <PARAMETER NAME="ARUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="AWUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="BUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="ARUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="AWUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="BUSER_WIDTH" VALUE="1"/>
           <PARAMETER NAME="CLK_DOMAIN" VALUE="/pll_clk_out1"/>
           <PARAMETER NAME="DATA_WIDTH" VALUE="32"/>
           <PARAMETER NAME="FREQ_HZ" VALUE="100000000"/>
@@ -782,11 +815,11 @@
           <PARAMETER NAME="PROTOCOL" VALUE="AXI4"/>
           <PARAMETER NAME="READ_WRITE_MODE" VALUE="READ_WRITE"/>
           <PARAMETER NAME="RUSER_BITS_PER_BYTE" VALUE="0"/>
-          <PARAMETER NAME="RUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="RUSER_WIDTH" VALUE="1"/>
           <PARAMETER NAME="SUPPORTS_NARROW_BURST" VALUE="0"/>
           <PARAMETER NAME="WIZ_DATA_WIDTH" VALUE="32"/>
           <PARAMETER NAME="WUSER_BITS_PER_BYTE" VALUE="0"/>
-          <PARAMETER NAME="WUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="WUSER_WIDTH" VALUE="1"/>
           <PORTMAPS>
             <PORTMAP LOGICAL="ARADDR" PHYSICAL="m_inst_axi_araddr"/>
             <PORTMAP LOGICAL="ARBURST" PHYSICAL="m_inst_axi_arburst"/>
@@ -798,6 +831,7 @@
             <PORTMAP LOGICAL="ARQOS" PHYSICAL="m_inst_axi_arqos"/>
             <PORTMAP LOGICAL="ARREADY" PHYSICAL="m_inst_axi_arready"/>
             <PORTMAP LOGICAL="ARSIZE" PHYSICAL="m_inst_axi_arsize"/>
+            <PORTMAP LOGICAL="ARUSER" PHYSICAL="m_inst_axi_aruser"/>
             <PORTMAP LOGICAL="ARVALID" PHYSICAL="m_inst_axi_arvalid"/>
             <PORTMAP LOGICAL="AWADDR" PHYSICAL="m_inst_axi_awaddr"/>
             <PORTMAP LOGICAL="AWBURST" PHYSICAL="m_inst_axi_awburst"/>
@@ -809,10 +843,12 @@
             <PORTMAP LOGICAL="AWQOS" PHYSICAL="m_inst_axi_awqos"/>
             <PORTMAP LOGICAL="AWREADY" PHYSICAL="m_inst_axi_awready"/>
             <PORTMAP LOGICAL="AWSIZE" PHYSICAL="m_inst_axi_awsize"/>
+            <PORTMAP LOGICAL="AWUSER" PHYSICAL="m_inst_axi_awuser"/>
             <PORTMAP LOGICAL="AWVALID" PHYSICAL="m_inst_axi_awvalid"/>
             <PORTMAP LOGICAL="BID" PHYSICAL="m_inst_axi_bid"/>
             <PORTMAP LOGICAL="BREADY" PHYSICAL="m_inst_axi_bready"/>
             <PORTMAP LOGICAL="BRESP" PHYSICAL="m_inst_axi_bresp"/>
+            <PORTMAP LOGICAL="BUSER" PHYSICAL="m_inst_axi_buser"/>
             <PORTMAP LOGICAL="BVALID" PHYSICAL="m_inst_axi_bvalid"/>
             <PORTMAP LOGICAL="RDATA" PHYSICAL="m_inst_axi_rdata"/>
             <PORTMAP LOGICAL="RID" PHYSICAL="m_inst_axi_rid"/>
@@ -4227,6 +4263,11 @@
             <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_data_axi_arsize"/>
           </CONNECTIONS>
         </PORT>
+        <PORT DIR="I" LEFT="0" NAME="S00_AXI_aruser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_aruser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_data_axi_aruser"/>
+          </CONNECTIONS>
+        </PORT>
         <PORT DIR="I" NAME="S00_AXI_arvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_arvalid">
           <CONNECTIONS>
             <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_data_axi_arvalid"/>
@@ -4282,6 +4323,11 @@
             <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_data_axi_awsize"/>
           </CONNECTIONS>
         </PORT>
+        <PORT DIR="I" LEFT="0" NAME="S00_AXI_awuser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_awuser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_data_axi_awuser"/>
+          </CONNECTIONS>
+        </PORT>
         <PORT DIR="I" NAME="S00_AXI_awvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_awvalid">
           <CONNECTIONS>
             <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_data_axi_awvalid"/>
@@ -4300,6 +4346,11 @@
         <PORT DIR="O" LEFT="1" NAME="S00_AXI_bresp" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_bresp">
           <CONNECTIONS>
             <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_data_axi_bresp"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="0" NAME="S00_AXI_buser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_buser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_data_axi_buser"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="O" NAME="S00_AXI_bvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_data_axi_bvalid">
@@ -4471,9 +4522,9 @@
       <BUSINTERFACES>
         <BUSINTERFACE BUSNAME="VexRiscv_Core_0_M_DATA_AXI" DATAWIDTH="32" NAME="S00_AXI" TYPE="SLAVE" VLNV="xilinx.com:interface:aximm:1.0">
           <PARAMETER NAME="ADDR_WIDTH" VALUE="32"/>
-          <PARAMETER NAME="ARUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="AWUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="BUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="ARUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="AWUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="BUSER_WIDTH" VALUE="1"/>
           <PARAMETER NAME="CLK_DOMAIN" VALUE="/pll_clk_out1"/>
           <PARAMETER NAME="DATA_WIDTH" VALUE="32"/>
           <PARAMETER NAME="FREQ_HZ" VALUE="100000000"/>
@@ -4497,10 +4548,10 @@
           <PARAMETER NAME="PROTOCOL" VALUE="AXI4"/>
           <PARAMETER NAME="READ_WRITE_MODE" VALUE="READ_WRITE"/>
           <PARAMETER NAME="RUSER_BITS_PER_BYTE" VALUE="0"/>
-          <PARAMETER NAME="RUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="RUSER_WIDTH" VALUE="1"/>
           <PARAMETER NAME="SUPPORTS_NARROW_BURST" VALUE="0"/>
           <PARAMETER NAME="WUSER_BITS_PER_BYTE" VALUE="0"/>
-          <PARAMETER NAME="WUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="WUSER_WIDTH" VALUE="1"/>
           <PORTMAPS>
             <PORTMAP LOGICAL="ARADDR" PHYSICAL="S00_AXI_araddr"/>
             <PORTMAP LOGICAL="ARBURST" PHYSICAL="S00_AXI_arburst"/>
@@ -4512,6 +4563,7 @@
             <PORTMAP LOGICAL="ARQOS" PHYSICAL="S00_AXI_arqos"/>
             <PORTMAP LOGICAL="ARREADY" PHYSICAL="S00_AXI_arready"/>
             <PORTMAP LOGICAL="ARSIZE" PHYSICAL="S00_AXI_arsize"/>
+            <PORTMAP LOGICAL="ARUSER" PHYSICAL="S00_AXI_aruser"/>
             <PORTMAP LOGICAL="ARVALID" PHYSICAL="S00_AXI_arvalid"/>
             <PORTMAP LOGICAL="AWADDR" PHYSICAL="S00_AXI_awaddr"/>
             <PORTMAP LOGICAL="AWBURST" PHYSICAL="S00_AXI_awburst"/>
@@ -4523,10 +4575,12 @@
             <PORTMAP LOGICAL="AWQOS" PHYSICAL="S00_AXI_awqos"/>
             <PORTMAP LOGICAL="AWREADY" PHYSICAL="S00_AXI_awready"/>
             <PORTMAP LOGICAL="AWSIZE" PHYSICAL="S00_AXI_awsize"/>
+            <PORTMAP LOGICAL="AWUSER" PHYSICAL="S00_AXI_awuser"/>
             <PORTMAP LOGICAL="AWVALID" PHYSICAL="S00_AXI_awvalid"/>
             <PORTMAP LOGICAL="BID" PHYSICAL="S00_AXI_bid"/>
             <PORTMAP LOGICAL="BREADY" PHYSICAL="S00_AXI_bready"/>
             <PORTMAP LOGICAL="BRESP" PHYSICAL="S00_AXI_bresp"/>
+            <PORTMAP LOGICAL="BUSER" PHYSICAL="S00_AXI_buser"/>
             <PORTMAP LOGICAL="BVALID" PHYSICAL="S00_AXI_bvalid"/>
             <PORTMAP LOGICAL="RDATA" PHYSICAL="S00_AXI_rdata"/>
             <PORTMAP LOGICAL="RID" PHYSICAL="S00_AXI_rid"/>
@@ -4597,9 +4651,9 @@
         </BUSINTERFACE>
         <BUSINTERFACE BUSNAME="axi_smc_data_M00_AXI" DATAWIDTH="32" NAME="M00_AXI" TYPE="MASTER" VLNV="xilinx.com:interface:aximm:1.0">
           <PARAMETER NAME="ADDR_WIDTH" VALUE="18"/>
-          <PARAMETER NAME="ARUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="AWUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="BUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="ARUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="AWUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="BUSER_WIDTH" VALUE="1"/>
           <PARAMETER NAME="CLK_DOMAIN" VALUE="/pll_clk_out1"/>
           <PARAMETER NAME="DATA_WIDTH" VALUE="32"/>
           <PARAMETER NAME="FREQ_HZ" VALUE="100000000"/>
@@ -5252,6 +5306,11 @@
             <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_inst_axi_arsize"/>
           </CONNECTIONS>
         </PORT>
+        <PORT DIR="I" LEFT="0" NAME="S00_AXI_aruser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_aruser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_inst_axi_aruser"/>
+          </CONNECTIONS>
+        </PORT>
         <PORT DIR="I" NAME="S00_AXI_arvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_arvalid">
           <CONNECTIONS>
             <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_inst_axi_arvalid"/>
@@ -5307,6 +5366,11 @@
             <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_inst_axi_awsize"/>
           </CONNECTIONS>
         </PORT>
+        <PORT DIR="I" LEFT="0" NAME="S00_AXI_awuser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_awuser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_inst_axi_awuser"/>
+          </CONNECTIONS>
+        </PORT>
         <PORT DIR="I" NAME="S00_AXI_awvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_awvalid">
           <CONNECTIONS>
             <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_inst_axi_awvalid"/>
@@ -5325,6 +5389,11 @@
         <PORT DIR="O" LEFT="1" NAME="S00_AXI_bresp" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_bresp">
           <CONNECTIONS>
             <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_inst_axi_bresp"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="0" NAME="S00_AXI_buser" RIGHT="0" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_buser">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="VexRiscv_Core_0" PORT="m_inst_axi_buser"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="O" NAME="S00_AXI_bvalid" SIGIS="undef" SIGNAME="VexRiscv_Core_0_m_inst_axi_bvalid">
@@ -5496,9 +5565,9 @@
       <BUSINTERFACES>
         <BUSINTERFACE BUSNAME="VexRiscv_Core_0_M_INST_AXI" DATAWIDTH="32" NAME="S00_AXI" TYPE="SLAVE" VLNV="xilinx.com:interface:aximm:1.0">
           <PARAMETER NAME="ADDR_WIDTH" VALUE="32"/>
-          <PARAMETER NAME="ARUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="AWUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="BUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="ARUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="AWUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="BUSER_WIDTH" VALUE="1"/>
           <PARAMETER NAME="CLK_DOMAIN" VALUE="/pll_clk_out1"/>
           <PARAMETER NAME="DATA_WIDTH" VALUE="32"/>
           <PARAMETER NAME="FREQ_HZ" VALUE="100000000"/>
@@ -5522,10 +5591,10 @@
           <PARAMETER NAME="PROTOCOL" VALUE="AXI4"/>
           <PARAMETER NAME="READ_WRITE_MODE" VALUE="READ_WRITE"/>
           <PARAMETER NAME="RUSER_BITS_PER_BYTE" VALUE="0"/>
-          <PARAMETER NAME="RUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="RUSER_WIDTH" VALUE="1"/>
           <PARAMETER NAME="SUPPORTS_NARROW_BURST" VALUE="0"/>
           <PARAMETER NAME="WUSER_BITS_PER_BYTE" VALUE="0"/>
-          <PARAMETER NAME="WUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="WUSER_WIDTH" VALUE="1"/>
           <PORTMAPS>
             <PORTMAP LOGICAL="ARADDR" PHYSICAL="S00_AXI_araddr"/>
             <PORTMAP LOGICAL="ARBURST" PHYSICAL="S00_AXI_arburst"/>
@@ -5537,6 +5606,7 @@
             <PORTMAP LOGICAL="ARQOS" PHYSICAL="S00_AXI_arqos"/>
             <PORTMAP LOGICAL="ARREADY" PHYSICAL="S00_AXI_arready"/>
             <PORTMAP LOGICAL="ARSIZE" PHYSICAL="S00_AXI_arsize"/>
+            <PORTMAP LOGICAL="ARUSER" PHYSICAL="S00_AXI_aruser"/>
             <PORTMAP LOGICAL="ARVALID" PHYSICAL="S00_AXI_arvalid"/>
             <PORTMAP LOGICAL="AWADDR" PHYSICAL="S00_AXI_awaddr"/>
             <PORTMAP LOGICAL="AWBURST" PHYSICAL="S00_AXI_awburst"/>
@@ -5548,10 +5618,12 @@
             <PORTMAP LOGICAL="AWQOS" PHYSICAL="S00_AXI_awqos"/>
             <PORTMAP LOGICAL="AWREADY" PHYSICAL="S00_AXI_awready"/>
             <PORTMAP LOGICAL="AWSIZE" PHYSICAL="S00_AXI_awsize"/>
+            <PORTMAP LOGICAL="AWUSER" PHYSICAL="S00_AXI_awuser"/>
             <PORTMAP LOGICAL="AWVALID" PHYSICAL="S00_AXI_awvalid"/>
             <PORTMAP LOGICAL="BID" PHYSICAL="S00_AXI_bid"/>
             <PORTMAP LOGICAL="BREADY" PHYSICAL="S00_AXI_bready"/>
             <PORTMAP LOGICAL="BRESP" PHYSICAL="S00_AXI_bresp"/>
+            <PORTMAP LOGICAL="BUSER" PHYSICAL="S00_AXI_buser"/>
             <PORTMAP LOGICAL="BVALID" PHYSICAL="S00_AXI_bvalid"/>
             <PORTMAP LOGICAL="RDATA" PHYSICAL="S00_AXI_rdata"/>
             <PORTMAP LOGICAL="RID" PHYSICAL="S00_AXI_rid"/>
@@ -5622,9 +5694,9 @@
         </BUSINTERFACE>
         <BUSINTERFACE BUSNAME="axi_smc_inst_M00_AXI" DATAWIDTH="32" NAME="M00_AXI" TYPE="MASTER" VLNV="xilinx.com:interface:aximm:1.0">
           <PARAMETER NAME="ADDR_WIDTH" VALUE="17"/>
-          <PARAMETER NAME="ARUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="AWUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="BUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="ARUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="AWUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="BUSER_WIDTH" VALUE="1"/>
           <PARAMETER NAME="CLK_DOMAIN" VALUE="/pll_clk_out1"/>
           <PARAMETER NAME="DATA_WIDTH" VALUE="32"/>
           <PARAMETER NAME="FREQ_HZ" VALUE="100000000"/>
@@ -5688,9 +5760,9 @@
         </BUSINTERFACE>
         <BUSINTERFACE BUSNAME="axi_smc_inst_M01_AXI" DATAWIDTH="32" NAME="M01_AXI" TYPE="MASTER" VLNV="xilinx.com:interface:aximm:1.0">
           <PARAMETER NAME="ADDR_WIDTH" VALUE="13"/>
-          <PARAMETER NAME="ARUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="AWUSER_WIDTH" VALUE="0"/>
-          <PARAMETER NAME="BUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="ARUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="AWUSER_WIDTH" VALUE="1"/>
+          <PARAMETER NAME="BUSER_WIDTH" VALUE="1"/>
           <PARAMETER NAME="CLK_DOMAIN" VALUE="/pll_clk_out1"/>
           <PARAMETER NAME="DATA_WIDTH" VALUE="32"/>
           <PARAMETER NAME="FREQ_HZ" VALUE="100000000"/>

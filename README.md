@@ -68,7 +68,7 @@ The following implementation results are obtained with Vivado 2023.2, specifying
 
 || Slice LUTs | Slice Registers | BRAMs | DSPs |
 |:-:|:-:|:-:|:-:|:-:|
-Total | 14858 (14.65%) | 16180 (7.98%) | 138 (42.46%) | 7 (1.17%)  |
+Total | 14864 (14.66%) | 16180 (7.98%) | 138 (42.46%) | 7 (1.17%)  |
 VexRiscv Core | 3980 (3.93%) | 3408 (1.68%)| 8 (2.46%) | 7 (1.17%) |
 
 ### CW305 FPGA board
@@ -79,7 +79,7 @@ VexRiscv Core | 3980 (3.93%) | 3408 (1.68%)| 8 (2.46%) | 7 (1.17%) |
 
 || Slice LUTs | Slice Registers | BRAMs | DSPs |
 |:-:|:-:|:-:|:-:|:-:|
-Total | 15446 (24.36%) | 17749 (14.00%) | 106 (78.52%) | 7 (2.92%)  |
+Total | 15440 (24.35%) | 17749 (14.00%) | 106 (78.52%) | 7 (2.92%)  |
 VexRiscv Core | 3980 (6.28%) | 3408 (2.69%)| 8 (5.93%) | 7 (2.92%) |
 
 
@@ -173,11 +173,11 @@ Note that that python script needs [chipwhisperer](https://github.com/newaetech/
 ## For SAKURA-X board
 
 ```bash
-python3 test/sakura_hello_world.py <serial port path> [--baudrate <baudrate>]
+python3 test/sakura_hello_world.py [--data-port <data port path>] [--reset-port <reset port path>]
 ```
 
-* `<serial port path>` is the path to the serial port connected to the Kintex-7 FPGA.
-* `--baudrate <baudrate>`: Specify the baudrate of the serial communication. The default value is 115200.
+* `--data-port <data port path>`: Specify the path to the data port of the SAKURA-X board. If not specified, auto detection is attempted.
+* `--reset-port <reset port path>`: Specify the path to the reset port of the SAKURA-X board.  If not specified, auto detection is attempted.
 
 ## For CW305 FPGA board
 

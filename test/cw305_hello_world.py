@@ -5,7 +5,7 @@
 #   Project:       sakura-x-vexriscv
 #   Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
 #   Created Date:  17-07-2024 22:25:09
-#   Last Modified: 22-10-2026 20:45:37
+#   Last Modified: 27-11-2026 21:13:59
 ###
 
 import chipwhisperer as cw
@@ -68,6 +68,8 @@ def main():
 
 
     asyncio.run(update_wrapper(target, args.timeout))
+
+    target.reset()
 
     target.close()
 
