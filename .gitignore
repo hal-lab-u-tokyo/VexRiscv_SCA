@@ -5,6 +5,7 @@ project
 ### Vivado project
 sakura-x-vexriscv
 cw305-vexriscv
+cw310-vexriscv
 .Xil
 *.jou
 
