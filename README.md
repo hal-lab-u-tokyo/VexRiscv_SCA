@@ -239,10 +239,15 @@ Please ensure that the `clang` command is available in your PATH.
 
 ## Option 2: Building the SDK with Dockerfile (recommended)
 This repository provides a Dockerfile to build the SDK with the provided Dockerfile.
-The following is an example of how to build the SDK with the Dockerfile.
+
+To build the SDK Docker image, execute the following command in the root directory of this repository.
+```bash
+make docker_build_sdk
+```
+
+After building the Docker image, you can run the SDK in a container with the following command.
 
 ```bash
-docker build -t vexriscv_sca_sdk .
 docker run -it --user $(id -u):$(id -g) \
        -v <local path>:/work \
 	   -e SDK_DIR=<installed sdk path (see below)> \
@@ -265,9 +270,14 @@ To avoid multiple builds of riscv-gnu-toolchain and llvm, separate definition fi
 Therefore, building step is divided into two steps: building the toolchain and building the SDK.
 When you modify the SDK source code, you can skip the toolchain build step and only build the SDK.
 
+To build the SDK Apptainer image, execute the following command in the root directory of this repository.
+Even for the Singularity, you can use the same command.
 ```bash
-apptainer build toolchain.sif container.def
-apptainer build vexriscv_sca_sdk.sif container.def
+make build_sif
+```
+
+After building the Apptainer image, you can run the SDK in a container with the following command.
+```bash
 apptainer run --cleanenv \
     --env SDK_DIR=<installed sdk path (see above)> \
     vexriscv_sca_sdk.sif

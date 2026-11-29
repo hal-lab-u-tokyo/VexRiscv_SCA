@@ -5,7 +5,7 @@
 #    Project:       sakura-x-vexriscv
 #    Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
 #    Created Date:  07-07-2024 20:39:17
-#    Last Modified: 22-10-2026 20:02:13
+#    Last Modified: 29-11-2026 15:14:52
 #
 
 TARGET_BOARD ?= sakura-x
@@ -55,4 +55,26 @@ endif
 
 clean:
 	rm -rf vivado/ip_repo/VexRiscv_Core_1_0/src/VexRiscvCore.v
+
+DOCKER_IMAGE ?= vexriscv_sca_sdk
+SIF_RUNTIME ?= $(or $(shell command -v apptainer),$(shell command -v singularity))
+
+.PHONY: build_docker build_sif check_sif_runtime
+build_docker:
+	docker build -t "$(DOCKER_IMAGE)" .
+
+build_sif: vexriscv_sca_sdk.sif
+
+vexriscv_sca_sdk.sif: toolchain.sif container.def
+	"$(SIF_RUNTIME)" build --force vexriscv_sca_sdk.sif container.def
+
+.PRECIOUS: toolchain.sif
+toolchain.sif: toolchain.def | check_sif_runtime
+	"$(SIF_RUNTIME)" build --force $@ $<
+
+check_sif_runtime:
+	@if [ -z "$(SIF_RUNTIME)" ]; then \
+		echo "Apptainer or Singularity is needed to build SIF images." >&2; \
+		exit 1; \
+	fi
 
