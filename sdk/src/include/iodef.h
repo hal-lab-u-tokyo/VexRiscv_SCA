@@ -5,7 +5,7 @@
 *    Project:       VexRiscv_SCA
 *    Author:        Takuya Kojima in University of Tsukuba (tkojima@lila.cs.tsukuba.ac.jp)
 *    Created Date:  09-11-2026 19:03:35
-*    Last Modified: 09-11-2026 22:00:12
+*    Last Modified: 29-11-2026 17:18:36
 */
 
 
@@ -90,6 +90,9 @@
 #elif defined(__CW305_TARGET__)
 #define LED_COUNT 3
 #define PIN_HEADER_COUNT 28
+#elif defined(__CW310_TARGET__)
+#define LED_COUNT 8
+#define PIN_HEADER_COUNT 4
 #else
 #error "Target board is not defined or unknown"
 #endif
@@ -105,6 +108,8 @@ typedef struct {
 			BIT_FIELDS_8
 			#elif defined(__CW305_TARGET__)
 			BIT_FIELDS_4
+			# elif defined(__CW310_TARGET__)
+			BIT_FIELDS_8
 			#endif
 			#undef X
 		} __attribute__((__packed__)) bits;
@@ -119,6 +124,8 @@ typedef struct {
 			BIT_FIELDS_10
 			#elif defined(__CW305_TARGET__)
 			BIT_FIELDS_3
+			# elif defined(__CW310_TARGET__)
+			BIT_FIELDS_8
 			#endif
 			#undef X
 		} __attribute__((__packed__)) bits;
@@ -139,6 +146,8 @@ typedef struct {
 			BIT_FIELDS_10
 			#elif defined(__CW305_TARGET__)
 			BIT_FIELDS_28
+			#elif defined(__CW310_TARGET__)
+			BIT_FIELDS_4
 			#endif
 			#undef X
 		} __attribute__((__packed__)) bits;
@@ -151,6 +160,8 @@ typedef struct {
 			BIT_FIELDS_10
 			#elif defined(__CW305_TARGET__)
 			BIT_FIELDS_28
+			#elif defined(__CW310_TARGET__)
+			BIT_FIELDS_4
 			#endif
 			#undef X
 		} __attribute__((__packed__)) bits;

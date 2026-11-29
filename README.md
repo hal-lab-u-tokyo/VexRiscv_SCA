@@ -84,6 +84,16 @@ VexRiscv Core | 3980 (3.93%) | 3408 (1.68%)| 8 (2.46%) | 7 (1.17%) |
 Total | 15440 (24.35%) | 17749 (14.00%) | 106 (78.52%) | 7 (2.92%)  |
 VexRiscv Core | 3980 (6.28%) | 3408 (2.69%)| 8 (5.93%) | 7 (2.92%) |
 
+### CW310 FPGA board
+* Default memory configuration:
+	* ROM: 8KB
+	* Instruction memory: 256KB
+	* Data memory: 256KB
+
+|| Slice LUTs | Slice Registers | BRAMs | DSPs |
+|:-:|:-:|:-:|:-:|:-:|
+Total | 15362 (6.04%) | 17596 (3.46%) | 138 (17.36%) | 7 (0.45%)  |
+VexRiscv Core | 3980 (1.57%) | 3408 (0.67%)| 8 (1.01%) | 7 (0.45%) |
 
 # Included IPs
 ## [VexRiscv_Core](./vivado/ip_repo/VexRiscv_Core_1_0/)
@@ -225,7 +235,7 @@ cmake --install .
 
 The installation path can be specified with the `CMAKE_INSTALL_PREFIX` option.
 
-The `SDK_BUILD_TARGET` option specifies the target board for the SDK. The default value is `SAKURA-X`. If you want to build the SDK for the CW305 board, specify `CW305` as the value.
+The `SDK_BUILD_TARGET` option specifies the target board for the SDK. The default value is `SAKURA-X`. If you want to build the SDK for the CW305 board or CW310 board, specify `CW305` or `CW310` as the value.
 
 The `SDK_DEFAULT_C_COMPILER` option specifies the C compiler to be used. The default value is `gcc`. If you want to use `clang`, specify `clang` as the value.
 Please ensure that the `clang` command is available in your PATH.
@@ -254,6 +264,8 @@ The Dockerfile builds all configurations of the SDK, including the `SAKURA-X` an
 * `/opt/vexriscv-sca-sdk/sakura-x-clang`: clang for SAKURA-X board
 * `/opt/vexriscv-sca-sdk/cw305-gcc`: gcc for CW305 board
 * `/opt/vexriscv-sca-sdk/cw305-clang`: clang for CW305 board
+* `/opt/vexriscv-sca-sdk/cw310-gcc`: gcc for CW310 board
+* `/opt/vexriscv-sca-sdk/cw310-clang`: clang for CW310 board
 
 ## Option 3: Building the SDK with Apptainer/Singularity (recommended)
 This repository also provides an Apptainer definition file to build the SDK with the provided Apptainer definition file.

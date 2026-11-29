@@ -5,7 +5,7 @@
 *    Project:       VexRiscv_SCA
 *    Author:        Takuya Kojima in University of Tsukuba (tkojima@lila.cs.tsukuba.ac.jp)
 *    Created Date:  09-11-2026 19:59:38
-*    Last Modified: 09-11-2026 22:48:35
+*    Last Modified: 29-11-2026 18:08:43
 */
 
 #define SLEEP_TIME 1000000
@@ -15,6 +15,8 @@
 #define LED_COUNT 10
 #elif defined(TARGET_CW305)
 #define LED_COUNT 3
+#elif defined(TARGET_CW310)
+#define LED_COUNT 8
 #else
 #error "Target board is not defined or unknown"
 #endif

@@ -21,6 +21,8 @@ inline void led_set(int pos, int val)
 		BIT_FIELDS_10
 		#elif defined(__CW305_TARGET__)
 		BIT_FIELDS_3
+		#elif defined(__CW310_TARGET__)
+		BIT_FIELDS_8
 		#endif
 		#undef X
 	}

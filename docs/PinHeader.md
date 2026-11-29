@@ -91,3 +91,17 @@ Ensure that only one device drives this shared signal at a time.
 | TIO2 | 25 |
 | TIO3 | 26 |
 | TIO4 | 27 |
+
+### CW310
+
+The CW310 design exposes TIO1–TIO4 on the ChipWhisperer connector as
+bidirectional GPIO. These signals use 3.3 V logic (LVCMOS33). The USRIOA
+and USRIOB connectors have no GPIO assignments in this design.
+
+| ChipWhisperer Connector pin | GPIO bit |
+| --- | --- |
+| TIO1 | 0 |
+| TIO2 | 1 |
+| TIO3 | 2 |
+| TIO4 | 3 |
+
