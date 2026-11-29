@@ -3,6 +3,8 @@ This repository contains FPGA implementations of the VexRiscv core on the SAKURA
 In addition, it includes a software development kit for the VexRiscv core, some fundamental IPs such as pseudo-random number generators and serial communication.
 Prebuilt bitstreams configured with default settings are also provided, so you can use the hardware design without building it.
 
+See the [SDK guides](docs/README.md) for GPIO, pseudo-random numbers, serial communication, and standard library-style functions.
+
 ## Prerequisites
 - Vivado 2025.2
 - Scala 2.12.18
@@ -143,26 +145,17 @@ In addition, it will make a bootloader for ROM initialization (if necessary).
 ## 2. Create a Vivado project
 Execute the following command to create a Vivado project.
 ```bash
-make init_vivado_project
+make create_vivado_project [TARGET_BOARD=<target board>]
 ```
+
 The default project name is `<TARGET_BOARD>-vexriscv`. If you want to change the project name, execute the following command.
 ```bash
-make VIVADO_PROJ_NAME=<your_project_name> init_vivado_project
+make VIVADO_PROJ_NAME=<your_project_name> create_vivado_project
 ```
+It automatically creates a Vivado project and create a block design with the VexRiscv core and other related IPs.
 
-After executing the command, vivado will be launched with a template block design.
-
-## 3. Create block design
-In the Vivado Tcl console, execute the following command to create a block design.
-```tcl
-# for SAKURA-X board
-source <path to this repo>/vivado/create_bd_sakura-x.tcl
-# for CW305 board
-source <path to this repo>/vivado/create_bd_cw305.tcl
-```
-
-## 4. Generate bitstream
-After creating the block design, generate the bitstream by clicking the `Generate Bitstream` button in the Vivado GUI.
+## 3. Generate bitstream
+After creating the project, you are ready to generate the bitstream in Vivado GUI by clicking the `Generate Bitstream` button.
 
 # Simple Test
 After configuring the FPGA with the bitstream, you can test the VexRiscv core with each runner script.

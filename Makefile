@@ -1,12 +1,13 @@
 #
-#    Copyright (C) 2024 The University of Tokyo
+#    Copyright (C) 2026 University of Tsukuba
 #    
 #    File:          /Makefile
-#    Project:       sakura-x-vexriscv
-#    Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
+#    Project:       VexRiscv_SCA
+#    Author:        Takuya Kojima in University of Tsukuba (tkojima@lila.cs.tsukuba.ac.jp)
 #    Created Date:  07-07-2024 20:39:17
-#    Last Modified: 29-11-2026 15:14:52
+#    Last Modified: 29-11-2026 15:45:12
 #
+
 
 TARGET_BOARD ?= sakura-x
 
@@ -22,7 +23,6 @@ vivado/ip_repo/VexRiscv_Core_1_0/src/VexRiscvCore.v: $(wildcard src/main/scala/*
 bootloader/boot.coe:
 	$(MAKE) -C bootloader
 
-.PHONY: init_vivado_project
 ip_repo: vivado/ip_repo/VexRiscv_Core_1_0/src/VexRiscvCore.v bootloader/boot.coe
 
 boards/sakura-x-shell:
@@ -34,24 +34,15 @@ boards/cw305-shell:
 boards/cw310-shell:
 	git submodule update --init boards/cw310-shell
 
-ifeq ($(TARGET_BOARD), sakura-x)
-init_vivado_project: ip_repo boards/sakura-x-shell
-	@echo "Initializing Vivado project"
-	vivado -source ./boards/sakura-x-shell/vivado/init-shell-project.tcl \
-		-tclargs --project-dir $(VIVADO_PROJ_NAME) --project-name $(VIVADO_PROJ_NAME)
-else ifeq ($(TARGET_BOARD), cw305)
-init_vivado_project: ip_repo boards/cw305-shell
-	@echo "Initializing Vivado project"
-	vivado -source ./boards/cw305-shell/vivado/init-shell-project.tcl \
-		-tclargs --project-dir $(VIVADO_PROJ_NAME) --project-name $(VIVADO_PROJ_NAME)
-else ifeq ($(TARGET_BOARD), cw310)
-init_vivado_project: ip_repo boards/cw310-shell
-	@echo "Initializing Vivado project"
-	vivado -source ./boards/cw310-shell/vivado/init-shell-project.tcl \
-		-tclargs --project-dir $(VIVADO_PROJ_NAME) --project-name $(VIVADO_PROJ_NAME)
-else
-$(error "TARGET_BOARD must be sakura-x, cw305 or cw310")
-endif
+
+$(VIVADO_PROJ_NAME)/$(VIVADO_PROJ_NAME).xpr: | vivado/create_$(TARGET_BOARD)_bd.tcl ip_repo boards/$(TARGET_BOARD)-shell
+	@echo "Generating Vivado project for $(TARGET_BOARD)"
+	vivado -source ./vivado/create_$(TARGET_BOARD)_bd.tcl \
+		-tclargs --project-dir "$(VIVADO_PROJ_NAME)" --project-name "$(VIVADO_PROJ_NAME)"
+
+.PHONY: create_vivado_project ip_repo
+create_vivado_project: $(VIVADO_PROJ_NAME)/$(VIVADO_PROJ_NAME).xpr
+
 
 clean:
 	rm -rf vivado/ip_repo/VexRiscv_Core_1_0/src/VexRiscvCore.v

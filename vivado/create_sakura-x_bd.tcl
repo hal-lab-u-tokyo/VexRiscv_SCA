@@ -1,3 +1,28 @@
+# Create the shell when launched without an open project.
+if {[current_project -quiet] eq ""} {
+	set project_name "sakura-x-vexriscv"
+	set project_dir ""
+	for {set i 0} {$i < [llength $::argv]} {incr i} {
+		set option [lindex $::argv $i]
+		switch -exact -- $option {
+			--project-name { set destination project_name }
+			--project-dir  { set destination project_dir }
+			default { error "Unknown option '$option'." }
+		}
+		incr i
+		set value [lindex $::argv $i]
+		if {$value eq "" || [string match --* $value]} {
+			error "Missing value for '$option'."
+		}
+		set $destination $value
+	}
+
+	set bd_script [file normalize [info script]]
+	source [file join [file dirname $bd_script] .. boards sakura-x-shell vivado create-shell-project.tcl]
+	::sakura_x_shell::create_shell_project $project_name $project_dir 0 $bd_script
+	return
+}
+
 variable design_name
 set design_name main
 
@@ -20,8 +45,7 @@ set current_ip_repo_paths [get_property "ip_repo_paths" $src_set]
 
 # append
 if { [lsearch -exact $current_ip_repo_paths $ip_repo_loc] == -1 } {
-	# concat space separated paths
-	set current_ip_repo_paths [concat $current_ip_repo_paths $ip_repo_loc]
+	lappend current_ip_repo_paths $ip_repo_loc
 	set_property "ip_repo_paths" $current_ip_repo_paths $src_set
 }
 update_ip_catalog -rebuild
@@ -44,15 +68,13 @@ set parentCell [get_bd_cells /]
 # Get object for parentCell
 set parentObj [get_bd_cells $parentCell]
 if { $parentObj == "" } {
-	catch {common::send_gid_msg -ssname BD::TCL -id 2090 -severity "ERROR" "Unable to find parent cell <$parentCell>!"}
-	return
+	error "Unable to find parent cell <$parentCell>!"
 }
 
 # Make sure parentObj is hier blk
 set parentType [get_property TYPE $parentObj]
 if { $parentType ne "hier" } {
-	catch {common::send_gid_msg -ssname BD::TCL -id 2091 -severity "ERROR" "Parent <$parentObj> has TYPE = <$parentType>. Expected to be <hier>."}
-	return
+	error "Parent <$parentObj> has TYPE = <$parentType>. Expected to be <hier>."
 }
 
 # Save current instance; Restore later
@@ -322,9 +344,11 @@ current_bd_instance $oldCurInst
 validate_bd_design
 save_bd_design
 
-# The shell script creates its wrapper before these additional ports exist.
-set wrapper_path [make_wrapper -files [get_files ${design_name}.bd] -top -force]
-if { [llength [get_files -quiet $wrapper_path]] == 0 } {
-	add_files -norecurse -fileset $src_set $wrapper_path
+# Refresh the wrapper when adding VexRiscv to an existing project.
+if {[namespace current] ne "::sakura_x_shell::extension"} {
+	set wrapper_path [make_wrapper -files [get_files ${design_name}.bd] -top -force]
+	if { [llength [get_files -quiet $wrapper_path]] == 0 } {
+		add_files -norecurse -fileset $src_set $wrapper_path
+	}
+	update_compile_order -fileset $src_set
 }
-update_compile_order -fileset $src_set
