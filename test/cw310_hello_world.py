@@ -14,6 +14,7 @@ from argparse import ArgumentParser
 import os
 
 import asyncio
+import codecs
 
 PROGRAM_NAME = "hello/hello.cw310.elf"
 PROGRAM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), PROGRAM_NAME)
@@ -46,15 +47,18 @@ def parse_args():
     return parser.parse_args()
 
 async def update(target):
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="backslashreplace")
     try:
         while True:
             buf_size = target.get_recv_buffer_bytes()
             if buf_size > 0:
                 buf = target.recv_bytes(buf_size)
-                print(buf.decode('utf-8'), end='')
+                print(decoder.decode(buf), end="", flush=True)
             await asyncio.sleep(0.1)
     except asyncio.CancelledError:
         pass
+    finally:
+        print(decoder.decode(b"", final=True), end="", flush=True)
 
 async def update_wrapper(target, timeout):
     await asyncio.wait_for(update(target), timeout)
