@@ -26,13 +26,15 @@ all: boot.coe
 %.o: %.c
 	$(call compile,$^,$@)
 
+boot.o: EXTRA_CFLAGS += -march=rv32im_zicsr
 boot.o: boot.s
 	$(call compile,$^,$@)
 
+trap.o: EXTRA_CFLAGS += -march=rv32im_zicsr
 trap.o: trap.s
 	$(call compile,$^,$@)
 
-boot.elf: boot.o main.o trap.o
+boot.elf: boot.o main.o trap.o $(LDSCRIPT)
 	$(LD) $(LDFLAGS) main.o -o $@ -lgcc
 	$(STRIP) --strip-debug $@
 

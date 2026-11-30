@@ -28,14 +28,36 @@ OBJCOPY := $(RVTOOLCHAIN)/bin/riscv64-unknown-elf-objcopy
 STRIP   := $(RVTOOLCHAIN)/bin/riscv64-unknown-elf-strip
 
 GCC_LIB := @RISCV-GCC-LIB@
-LDSCRIPT :=${LIB_DIR}/ldscripts/ld.script
+MEMORY_CONFIG ?= split-bram
+LDSCRIPT_DIR := $(LIB_DIR)/ldscripts
+
+ifeq ($(MEMORY_CONFIG),split-bram)
+LDSCRIPT := $(LDSCRIPT_DIR)/ld.script
+ifeq (@SDK_BUILD_TARGET_DEFINE@,CW305)
+MEMORY_LDFLAGS := --defsym=SDK_IMEM_LENGTH=0x20000
+endif
+else ifeq ($(MEMORY_CONFIG),shared-bram)
+LDSCRIPT := $(LDSCRIPT_DIR)/ld-shared.script
+else ifeq ($(MEMORY_CONFIG),ddr)
+LDSCRIPT := $(LDSCRIPT_DIR)/ld-shared.script
+ifeq (@SDK_BUILD_TARGET_DEFINE@,SAKURA_X)
+MEMORY_LDFLAGS := --defsym=SDK_RAM_LENGTH=0x08000000
+else ifeq (@SDK_BUILD_TARGET_DEFINE@,CW310)
+MEMORY_LDFLAGS := --defsym=SDK_RAM_LENGTH=0x20000000
+else
+$(error DDR memory configuration is unavailable for @SDK_BUILD_TARGET_DEFINE@)
+endif
+else
+$(error Unknown MEMORY_CONFIG '$(MEMORY_CONFIG)'; use split-bram, shared-bram, or ddr)
+endif
+
 INCLUDE_PATH := @CMAKE_INSTALL_FULL_INCLUDEDIR@
 EXTRA_OBJ ?=
 
 USE_ASM ?= No
 
 OPT_LEVEL ?= -O0
-LDFLAGS := -T$(LDSCRIPT) -L$(LIB_DIR) -L$(GCC_LIB)
+LDFLAGS := -L$(LDSCRIPT_DIR) $(MEMORY_LDFLAGS) -T$(LDSCRIPT) -L$(LIB_DIR) -L$(GCC_LIB)
 EXTRA_CFLAGS ?=
 
 ifeq ($(SDK_C_COMPILER),clang)
@@ -62,9 +84,14 @@ else
 	$(call compile,$<,$@)
 endif
 
-%.elf: %.o $(EXTRA_OBJ)
-	@echo $^
-	$(LD) $(LDFLAGS) $^ -o $@ -lgcc -lminilib
+.PHONY: sdk_link_config_check
+.PRECIOUS: %.elf.link-config
+%.elf.link-config: sdk_link_config_check
+	@printf '%s\n' '$(MEMORY_CONFIG) $(LDSCRIPT) $(MEMORY_LDFLAGS)' | cmp -s - "$@" || \
+		printf '%s\n' '$(MEMORY_CONFIG) $(LDSCRIPT) $(MEMORY_LDFLAGS)' > "$@"
+
+%.elf: %.o $(EXTRA_OBJ) $(LDSCRIPT) $(LDSCRIPT_DIR)/sections.script %.elf.link-config
+	$(LD) $(LDFLAGS) $< $(EXTRA_OBJ) -o $@ -lgcc -lminilib
 	$(STRIP) --strip-debug $@
 
 %.disasm: %.elf

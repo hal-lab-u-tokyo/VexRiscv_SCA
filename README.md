@@ -65,8 +65,9 @@ The following implementation results are obtained with Vivado 2023.2, specifying
 ### SAKURA-X board
 * Default memory configuration:
 	* ROM: 8KB
-	* Instruction memory: 256KB
-	* Data memory: 256KB
+	* Memory structure: Split BRAM
+		* Instruction memory: 256KB
+		* Data memory: 256KB
 
 || Slice LUTs | Slice Registers | BRAMs | DSPs |
 |:-:|:-:|:-:|:-:|:-:|
@@ -76,8 +77,9 @@ VexRiscv Core | 3980 (3.93%) | 3408 (1.68%)| 8 (2.46%) | 7 (1.17%) |
 ### CW305 FPGA board
 * Default memory configuration:
 	* ROM: 8KB
-	* Instruction memory: 128KB
-	* Data memory: 256KB
+	* Memory structure: Split BRAM
+		* Instruction memory: 128KB
+		* Data memory: 256KB
 
 || Slice LUTs | Slice Registers | BRAMs | DSPs |
 |:-:|:-:|:-:|:-:|:-:|
@@ -87,8 +89,9 @@ VexRiscv Core | 3980 (6.28%) | 3408 (2.69%)| 8 (5.93%) | 7 (2.92%) |
 ### CW310 FPGA board
 * Default memory configuration:
 	* ROM: 8KB
-	* Instruction memory: 256KB
-	* Data memory: 256KB
+	* Memory structure: Split BRAM
+		* Instruction memory: 256KB
+		* Data memory: 256KB
 
 || Slice LUTs | Slice Registers | BRAMs | DSPs |
 |:-:|:-:|:-:|:-:|:-:|

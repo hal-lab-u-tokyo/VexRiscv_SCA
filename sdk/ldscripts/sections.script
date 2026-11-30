@@ -1,0 +1,65 @@
+OUTPUT_ARCH("riscv");
+OUTPUT_FORMAT("elf32-littleriscv");
+ENTRY("_start");
+
+PHDRS
+{
+	text	PT_LOAD;
+	rodata	PT_LOAD;
+	data	PT_LOAD;
+}
+
+SECTIONS
+{
+	.text : ALIGN(64) {
+		_stext = . ;
+		start.o(.text)
+		. = 0x100;
+		_trap_handler = .;
+		ex_handler.o(.text)
+		*(.text)
+		*(.text.*)
+		. += 0x100;
+		_etext = . ;
+	} > APP_CODE : text
+
+	.rodata : ALIGN(64) {
+		_srodata = . ;
+		*(.strings)
+		*(.rodata)
+		*(.rodata.*)
+		. += 0x100;
+		_erodata = . ;
+	} > APP_DATA : rodata
+
+	.data : ALIGN(64) {
+		_sdata = . ;
+		*(.data)
+		*(.sdata)
+		. += 0x100;
+		_edata = . ;
+	} > APP_DATA : data
+
+	.bss : ALIGN(64) {
+		_sbss = . ;
+		*(.bss)
+		*(.sbss)
+		*(.scommon)
+		*(.COMMON)
+		. += 0x100;
+		_ebss = . ;
+	} > APP_DATA : data
+
+	_end = . ;
+
+	.kernelstack : ALIGN(64) {
+		. += 0x4000;	/* 16KB */
+		_kernelstack = . ;
+		. += 0x100; /* for cache line */
+	} > APP_DATA
+
+	. = (. + 0xfff) & 0xffffff00;	/* page boundary */
+	_kernelstackend = . ;
+
+}
+

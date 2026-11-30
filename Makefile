@@ -12,6 +12,7 @@
 TARGET_BOARD ?= sakura-x
 
 VIVADO_PROJ_NAME ?= $(TARGET_BOARD)-vexriscv
+TCL_ARGS ?=
 
 lib/VexRiscv/build.sbt:
 	git submodule update --init lib/VexRiscv
@@ -20,8 +21,8 @@ vivado/ip_repo/VexRiscv_Core_1_0/src/VexRiscvCore.v: $(wildcard src/main/scala/*
 	@echo "Generating VexRiscvCore.v to vivado/ip_repo/VexRiscv_Core_1_0/src"
 	sbt "runMain CoreGen -o vivado/ip_repo/VexRiscv_Core_1_0/src/"
 
-bootloader/boot.coe:
-	$(MAKE) -C bootloader
+bootloader/boot.coe: bootloader/boot.s bootloader/main.c bootloader/trap.s bootloader/ld.script
+	$(MAKE) -C bootloader boot.coe
 
 ip_repo: vivado/ip_repo/VexRiscv_Core_1_0/src/VexRiscvCore.v bootloader/boot.coe
 
@@ -38,7 +39,7 @@ boards/cw310-shell:
 $(VIVADO_PROJ_NAME)/$(VIVADO_PROJ_NAME).xpr: | vivado/create_$(TARGET_BOARD)_bd.tcl ip_repo boards/$(TARGET_BOARD)-shell
 	@echo "Generating Vivado project for $(TARGET_BOARD)"
 	vivado -source ./vivado/create_$(TARGET_BOARD)_bd.tcl \
-		-tclargs --project-dir "$(VIVADO_PROJ_NAME)" --project-name "$(VIVADO_PROJ_NAME)"
+		-tclargs --project-dir "$(VIVADO_PROJ_NAME)" --project-name "$(VIVADO_PROJ_NAME)" $(TCL_ARGS)
 
 .PHONY: create_vivado_project ip_repo
 create_vivado_project: $(VIVADO_PROJ_NAME)/$(VIVADO_PROJ_NAME).xpr

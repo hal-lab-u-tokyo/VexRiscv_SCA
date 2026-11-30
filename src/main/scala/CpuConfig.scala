@@ -20,7 +20,7 @@ object CpuConfig {
     val cpuConfig = VexRiscvConfig(
         plugins = List(
             new IBusCachedPlugin(
-                resetVector = 0x80000000l,
+                resetVector = 0x70000000l,
                 prediction  = DYNAMIC_TARGET,
                 config      = InstructionCacheConfig(
                     cacheSize          = 4096,

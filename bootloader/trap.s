@@ -1,4 +1,4 @@
-.section .trap
+.section .trap,"ax",@progbits
 
 _trap:
 	# get exception cause

@@ -308,7 +308,7 @@ assign_bd_address -offset 0x40000000 -range 0x00010000 -target_address_space \
 assign_bd_address -offset 0xA2000000 -range 0x00010000 -target_address_space \
 	[get_bd_addr_spaces usb_interface_0/M00_AXI] \
 	[get_bd_addr_segs axi_buffer_0/S_AXI/S_AXI_reg] -force
-assign_bd_address -offset 0x82000000 -range 0x00040000 -target_address_space \
+assign_bd_address -offset 0x81000000 -range 0x00040000 -target_address_space \
 	[get_bd_addr_spaces usb_interface_0/M00_AXI] \
 	[get_bd_addr_segs axi_dmem_ctrl/S_AXI/Mem0] -force
 assign_bd_address -offset 0xA1000000 -range 0x00010000 -target_address_space \
@@ -317,7 +317,7 @@ assign_bd_address -offset 0xA1000000 -range 0x00010000 -target_address_space \
 assign_bd_address -offset 0xC0000000 -range 0x00010000 -target_address_space \
 	[get_bd_addr_spaces usb_interface_0/M00_AXI] \
 	[get_bd_addr_segs axi_usr_dip_led/S_AXI/Reg] -force
-assign_bd_address -offset 0x81000000 -range 0x00040000 -target_address_space \
+assign_bd_address -offset 0x80000000 -range 0x00040000 -target_address_space \
 	[get_bd_addr_spaces usb_interface_0/M00_AXI] \
 	[get_bd_addr_segs axi_imem_ctrl/S_AXI/Mem0] -force
 assign_bd_address -offset 0xA3000000 -range 0x00010000 -target_address_space \
@@ -327,7 +327,7 @@ assign_bd_address -offset 0xA3000000 -range 0x00010000 -target_address_space \
 assign_bd_address -offset 0xA2000000 -range 0x00010000 -target_address_space \
 	[get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] \
 	[get_bd_addr_segs axi_buffer_0/S_AXI/S_AXI_reg] -force
-assign_bd_address -offset 0x82000000 -range 0x00040000 -target_address_space \
+assign_bd_address -offset 0x81000000 -range 0x00040000 -target_address_space \
 	[get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] \
 	[get_bd_addr_segs axi_dmem_ctrl/S_AXI/Mem0] -force
 assign_bd_address -offset 0xA0000000 -range 0x00010000 -target_address_space \
@@ -339,10 +339,10 @@ assign_bd_address -offset 0xA1000000 -range 0x00010000 -target_address_space \
 assign_bd_address -offset 0xA3000000 -range 0x00010000 -target_address_space \
 	[get_bd_addr_spaces VexRiscv_Core_0/M_DATA_AXI] \
 	[get_bd_addr_segs axi_lfsr_0/S00_AXI/S00_AXI_reg] -force
-assign_bd_address -offset 0x80000000 -range 0x00002000 -target_address_space \
+assign_bd_address -offset 0x70000000 -range 0x00002000 -target_address_space \
 	[get_bd_addr_spaces VexRiscv_Core_0/M_INST_AXI] \
 	[get_bd_addr_segs axi_rom_ctrl/S_AXI/Mem0] -force
-assign_bd_address -offset 0x81000000 -range 0x00040000 -target_address_space \
+assign_bd_address -offset 0x80000000 -range 0x00040000 -target_address_space \
 	[get_bd_addr_spaces VexRiscv_Core_0/M_INST_AXI] \
 	[get_bd_addr_segs axi_imem_ctrl/S_AXI/Mem0] -force
 
