@@ -31,8 +31,8 @@ if {$create_project || [namespace current] eq "::sakura_x_shell::extension"} {
 		set $destination $value
 	}
 
-	if {$memory_config ni {split-bram shared-bram ddr}} {
-		error "Unknown memory configuration '$memory_config'. Expected split-bram, shared-bram, or ddr."
+	if {$memory_config ni {split-bram unified-bram ddr}} {
+		error "Unknown memory configuration '$memory_config'. Expected split-bram, unified-bram, or ddr."
 	}
 }
 if {$create_project} {
@@ -160,8 +160,8 @@ switch -exact -- $memory_config {
 		lappend host_clock_pins $host_interconnect/M02_ACLK
 		lappend host_reset_pins $host_interconnect/M02_ARESETN
 	}
-	shared-bram {
-		lappend brams {axi_shared_ram_ctrl shared_ram_gen}
+	unified-bram {
+		lappend brams {axi_unified_ram_ctrl unified_ram_gen}
 	}
 }
 set_property -dict [list \
@@ -248,7 +248,7 @@ if {$memory_config eq "split-bram"} {
 		lappend clock_pins axi_mig_clock_converter/s_axi_aclk
 		lappend reset_pins axi_mig_clock_converter/s_axi_aresetn
 	} else {
-		set ram_interface axi_shared_ram_ctrl/S_AXI
+		set ram_interface axi_unified_ram_ctrl/S_AXI
 	}
 	set fabrics [list [list axi_smc_memory \
 		[list $instruction_space $data_space $host_interconnect/M01_AXI] \
@@ -330,8 +330,8 @@ switch -exact -- $memory_config {
 			[list axi_imem_ctrl/S_AXI/Mem0 0x80000000 0x00040000 $host_and_inst] \
 			[list axi_dmem_ctrl/S_AXI/Mem0 0x81000000 0x00040000 $host_and_data]
 	}
-	shared-bram {
-		lappend address_map [list axi_shared_ram_ctrl/S_AXI/Mem0 0x80000000 0x00080000 $all_masters]
+	unified-bram {
+		lappend address_map [list axi_unified_ram_ctrl/S_AXI/Mem0 0x80000000 0x00080000 $all_masters]
 	}
 	ddr {
 		lappend address_map [list $mig_segment 0x80000000 0x08000000 $all_masters]
@@ -345,7 +345,7 @@ foreach mapping $address_map {
 	}
 }
 
-# Shared fabrics have physical paths from all three masters. Exclude paths
+# Unified memory fabrics have physical paths from all three masters. Exclude paths
 # outside each master's address map to preserve the ROM and MMIO access rules.
 if {$memory_config ne "split-bram"} {
 	foreach mapping $address_map {
