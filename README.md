@@ -33,6 +33,29 @@ Details of each IP are described in the [Included IPs](#included-ips) section.
 ROM is accessed from the instruction interface of the VexRiscv core.
 The content of the ROM is initialized by the bootloader as described in the [Bootloader](#bootloader) section.
 
+## Memory Structure options
+### Split BRAM (default)
+Available for SAKURA-X, CW305, CW310
+
+Dedicated memory banks for instruction and data memory are separetly implemented with BRAMs, as shown in the figure above.
+
+`split-bram` is a symbolic name for this memory structure, and you can specify it in the Makefile of your application and the Vivado TCL script to use this memory structure.
+
+### Unified BRAM (SAKURA-X, CW305, CW310)
+Available for SAKURA-X, CW305, CW310
+
+Single memory bank is implemented with BRAMs and shared by instruction and data memory.
+
+`unified-bram` is a symbolic name for this memory structure, and you can specify it in the Makefile of your application and the Vivado TCL script to use this memory structure.
+
+### DDR (SAKURA-X, CW310)
+Available for SAKURA-X, CW310
+
+Instead of BRAMs, on-board DDR memory is used and shared by instruction and data memory.
+
+`ddr` is a symbolic name for this memory structure, and you can specify it in the Makefile of your application and the Vivado TCL script to use this memory structure.
+
+
 # Configure your boards
 ## SAKURA-X board
 You need to configure both Spartan-6 and Kintex-7 FPGAs on the SAKURA-X board.
@@ -158,7 +181,7 @@ In addition, it will make a bootloader for ROM initialization (if necessary).
 ## 2. Create a Vivado project
 Execute the following command to create a Vivado project.
 ```bash
-make create_vivado_project [TARGET_BOARD=<target board>]
+make create_vivado_project [TARGET_BOARD=<target board>] [TCL_ARGS=<tcl args>]
 ```
 
 The default project name is `<TARGET_BOARD>-vexriscv`. If you want to change the project name, execute the following command.
@@ -166,6 +189,12 @@ The default project name is `<TARGET_BOARD>-vexriscv`. If you want to change the
 make VIVADO_PROJ_NAME=<your_project_name> create_vivado_project
 ```
 It automatically creates a Vivado project and create a block design with the VexRiscv core and other related IPs.
+
+`TCL_ARGS` is an additional arguments for the Vivado TCL scripts.
+The arguments will be passed to the corresponding TCL script for each target board `create_<target_board>_bd.tcl`.
+For example, specifying `TCL_ARGS="--memory <memory configuration>"` will change the memory configuration of the design.
+The memory configuration name can be `split-bram`, `unified-bram`, or `ddr` as described in the [Memory Structure options](#memory-structure-options) section.
+
 
 ## 3. Generate bitstream
 After creating the project, you are ready to generate the bitstream in Vivado GUI by clicking the `Generate Bitstream` button.
@@ -312,9 +341,14 @@ For local build, `CMAKE_INSTALL_PREFIX` is the path to the SDK.
 For docker build, please set the above mentioned path.
 
 ## Compile options
+If you target block designs with different memory structures from `split-bram`, you need to specify the memory structure in the Makefile.
+```Makefile
+MEMORY_CONFIG = unified-bram
+```
+
 In the Makefile, you can specify the optimization level by adding the following line in the Makefile.
 ```Makefile
-OPT_FLAGS = -O2
+OPT_LEVEL = -O2
 ```
 
 Likewise, you can specify the compiler flags by adding the following line in the Makefile.

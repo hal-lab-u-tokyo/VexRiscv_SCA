@@ -5,19 +5,23 @@
 #   Project:       VexRiscv_SCA
 #   Author:        Takuya Kojima in University of Tsukuba (tkojima@lila.cs.tsukuba.ac.jp)
 #   Created Date:  29-11-2026 17:29:47
-#   Last Modified: 29-11-2026 17:31:06
+#   Last Modified: 07-12-2026 22:51:05
 ###
+from logging import warning
 
 import chipwhisperer as cw
 from cw_plugins.targets import CW310ShellBase, VexRiscvMixin
+from cw_plugins.targets.utils import vivado_parse_memory_config,MemoryConfig
+
 from argparse import ArgumentParser
 import os
 
 import asyncio
 import codecs
 
-PROGRAM_NAME = "hello/hello.cw310.elf"
-PROGRAM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), PROGRAM_NAME)
+PROGRAM_NAME = "hello/hello.cw310.{memory_config}.elf"
+PROGRAM_DIR = os.path.dirname(os.path.abspath(__file__))
+
 
 class CW310VexRiscv(VexRiscvMixin, CW310ShellBase):
     def getPlatformName(self):
@@ -40,7 +44,7 @@ def parse_args():
     parser.add_argument('bsfile', type=str)
     parser.add_argument('--timeout', type=int, default=3, \
                         help='end time of the test')
-    parser.add_argument('--program', type=str, default=PROGRAM_PATH, \
+    parser.add_argument('--program', type=str, 
                         help='path to the program to be run')
     parser.add_argument("--hwh-file", type=str, \
                         help='path to the hwh file')
@@ -66,6 +70,14 @@ async def update_wrapper(target, timeout):
 def main():
     args = parse_args()
 
+    mem_config = vivado_parse_memory_config(args.hwh_file) if args.hwh_file is not None else MemoryConfig.UNKNOWN
+
+    if args.program is None:
+        if mem_config == MemoryConfig.UNKNOWN:
+            warning("Memory configuration is unknown. Please check the HWH file.Using default program for split-bram configuration.")
+            mem_config = MemoryConfig.SPLIT_BRAM
+        args.program = os.path.join(PROGRAM_DIR, PROGRAM_NAME.format(memory_config=mem_config.value))
+    
     target = cw.target(None, CW310VexRiscv, force=True, \
                        program=args.program, bsfile=args.bsfile, \
                         hwh_file=args.hwh_file, verbose=True)
