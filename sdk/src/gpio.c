@@ -19,6 +19,8 @@ void pinMode(int pos, pinMode_t mode)
 		BIT_FIELDS_10
 		#elif defined(__CW305_TARGET__)
 		BIT_FIELDS_28
+		#elif defined(__CW310_TARGET__)
+		BIT_FIELDS_4
 		#endif
 		#undef X
 	}
@@ -32,6 +34,8 @@ void pinHeaderWrite(int pos, int val)
 		BIT_FIELDS_10
 		#elif defined(__CW305_TARGET__)
 		BIT_FIELDS_28
+		#elif defined(__CW310_TARGET__)
+		BIT_FIELDS_4
 		#endif
 		#undef X
 	}
@@ -45,6 +49,8 @@ int pinHeaderRead(int pos)
 		BIT_FIELDS_10
 		#elif defined(__CW305_TARGET__)
 		BIT_FIELDS_28
+		#elif defined(__CW310_TARGET__)
+		BIT_FIELDS_4
 		#endif
 		#undef X
 	}

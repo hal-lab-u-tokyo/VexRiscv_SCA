@@ -33,6 +33,29 @@ Details of each IP are described in the [Included IPs](#included-ips) section.
 ROM is accessed from the instruction interface of the VexRiscv core.
 The content of the ROM is initialized by the bootloader as described in the [Bootloader](#bootloader) section.
 
+## Memory Structure options
+### Split BRAM (default)
+Available for SAKURA-X, CW305, CW310
+
+Dedicated memory banks for instruction and data memory are separetly implemented with BRAMs, as shown in the figure above.
+
+`split-bram` is a symbolic name for this memory structure, and you can specify it in the Makefile of your application and the Vivado TCL script to use this memory structure.
+
+### Unified BRAM (SAKURA-X, CW305, CW310)
+Available for SAKURA-X, CW305, CW310
+
+Single memory bank is implemented with BRAMs and shared by instruction and data memory.
+
+`unified-bram` is a symbolic name for this memory structure, and you can specify it in the Makefile of your application and the Vivado TCL script to use this memory structure.
+
+### DDR (SAKURA-X, CW310)
+Available for SAKURA-X, CW310
+
+Instead of BRAMs, on-board DDR memory is used and shared by instruction and data memory.
+
+`ddr` is a symbolic name for this memory structure, and you can specify it in the Makefile of your application and the Vivado TCL script to use this memory structure.
+
+
 # Configure your boards
 ## SAKURA-X board
 You need to configure both Spartan-6 and Kintex-7 FPGAs on the SAKURA-X board.
@@ -65,8 +88,9 @@ The following implementation results are obtained with Vivado 2023.2, specifying
 ### SAKURA-X board
 * Default memory configuration:
 	* ROM: 8KB
-	* Instruction memory: 256KB
-	* Data memory: 256KB
+	* Memory structure: Split BRAM
+		* Instruction memory: 256KB
+		* Data memory: 256KB
 
 || Slice LUTs | Slice Registers | BRAMs | DSPs |
 |:-:|:-:|:-:|:-:|:-:|
@@ -76,14 +100,26 @@ VexRiscv Core | 3980 (3.93%) | 3408 (1.68%)| 8 (2.46%) | 7 (1.17%) |
 ### CW305 FPGA board
 * Default memory configuration:
 	* ROM: 8KB
-	* Instruction memory: 128KB
-	* Data memory: 256KB
+	* Memory structure: Split BRAM
+		* Instruction memory: 128KB
+		* Data memory: 256KB
 
 || Slice LUTs | Slice Registers | BRAMs | DSPs |
 |:-:|:-:|:-:|:-:|:-:|
 Total | 15440 (24.35%) | 17749 (14.00%) | 106 (78.52%) | 7 (2.92%)  |
 VexRiscv Core | 3980 (6.28%) | 3408 (2.69%)| 8 (5.93%) | 7 (2.92%) |
 
+### CW310 FPGA board
+* Default memory configuration:
+	* ROM: 8KB
+	* Memory structure: Split BRAM
+		* Instruction memory: 256KB
+		* Data memory: 256KB
+
+|| Slice LUTs | Slice Registers | BRAMs | DSPs |
+|:-:|:-:|:-:|:-:|:-:|
+Total | 15362 (6.04%) | 17596 (3.46%) | 138 (17.36%) | 7 (0.45%)  |
+VexRiscv Core | 3980 (1.57%) | 3408 (0.67%)| 8 (1.01%) | 7 (0.45%) |
 
 # Included IPs
 ## [VexRiscv_Core](./vivado/ip_repo/VexRiscv_Core_1_0/)
@@ -145,7 +181,7 @@ In addition, it will make a bootloader for ROM initialization (if necessary).
 ## 2. Create a Vivado project
 Execute the following command to create a Vivado project.
 ```bash
-make create_vivado_project [TARGET_BOARD=<target board>]
+make create_vivado_project [TARGET_BOARD=<target board>] [TCL_ARGS=<tcl args>]
 ```
 
 The default project name is `<TARGET_BOARD>-vexriscv`. If you want to change the project name, execute the following command.
@@ -153,6 +189,12 @@ The default project name is `<TARGET_BOARD>-vexriscv`. If you want to change the
 make VIVADO_PROJ_NAME=<your_project_name> create_vivado_project
 ```
 It automatically creates a Vivado project and create a block design with the VexRiscv core and other related IPs.
+
+`TCL_ARGS` is an additional arguments for the Vivado TCL scripts.
+The arguments will be passed to the corresponding TCL script for each target board `create_<target_board>_bd.tcl`.
+For example, specifying `TCL_ARGS="--memory <memory configuration>"` will change the memory configuration of the design.
+The memory configuration name can be `split-bram`, `unified-bram`, or `ddr` as described in the [Memory Structure options](#memory-structure-options) section.
+
 
 ## 3. Generate bitstream
 After creating the project, you are ready to generate the bitstream in Vivado GUI by clicking the `Generate Bitstream` button.
@@ -225,7 +267,7 @@ cmake --install .
 
 The installation path can be specified with the `CMAKE_INSTALL_PREFIX` option.
 
-The `SDK_BUILD_TARGET` option specifies the target board for the SDK. The default value is `SAKURA-X`. If you want to build the SDK for the CW305 board, specify `CW305` as the value.
+The `SDK_BUILD_TARGET` option specifies the target board for the SDK. The default value is `SAKURA-X`. If you want to build the SDK for the CW305 board or CW310 board, specify `CW305` or `CW310` as the value.
 
 The `SDK_DEFAULT_C_COMPILER` option specifies the C compiler to be used. The default value is `gcc`. If you want to use `clang`, specify `clang` as the value.
 Please ensure that the `clang` command is available in your PATH.
@@ -254,6 +296,8 @@ The Dockerfile builds all configurations of the SDK, including the `SAKURA-X` an
 * `/opt/vexriscv-sca-sdk/sakura-x-clang`: clang for SAKURA-X board
 * `/opt/vexriscv-sca-sdk/cw305-gcc`: gcc for CW305 board
 * `/opt/vexriscv-sca-sdk/cw305-clang`: clang for CW305 board
+* `/opt/vexriscv-sca-sdk/cw310-gcc`: gcc for CW310 board
+* `/opt/vexriscv-sca-sdk/cw310-clang`: clang for CW310 board
 
 ## Option 3: Building the SDK with Apptainer/Singularity (recommended)
 This repository also provides an Apptainer definition file to build the SDK with the provided Apptainer definition file.
@@ -297,9 +341,14 @@ For local build, `CMAKE_INSTALL_PREFIX` is the path to the SDK.
 For docker build, please set the above mentioned path.
 
 ## Compile options
+If you target block designs with different memory structures from `split-bram`, you need to specify the memory structure in the Makefile.
+```Makefile
+MEMORY_CONFIG = unified-bram
+```
+
 In the Makefile, you can specify the optimization level by adding the following line in the Makefile.
 ```Makefile
-OPT_FLAGS = -O2
+OPT_LEVEL = -O2
 ```
 
 Likewise, you can specify the compiler flags by adding the following line in the Makefile.

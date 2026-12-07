@@ -5,18 +5,21 @@
 #   Project:       sakura-x-vexriscv
 #   Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
 #   Created Date:  17-07-2024 22:25:09
-#   Last Modified: 27-11-2026 21:13:59
+#   Last Modified: 06-12-2026 19:06:30
 ###
+from logging import warning
 
 import chipwhisperer as cw
 from cw_plugins.targets import CW305ShellBase, VexRiscvMixin
+from cw_plugins.targets.utils import vivado_parse_memory_config,MemoryConfig
 from argparse import ArgumentParser
 import os
 
 import asyncio
+import codecs
 
-PROGRAM_NAME = "hello/hello.cw305.elf"
-PROGRAM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), PROGRAM_NAME)
+PROGRAM_NAME = "hello/hello.cw305.{memory_config}.elf"
+PROGRAM_DIR = os.path.dirname(os.path.abspath(__file__))
 
 class CW305VexRiscv(VexRiscvMixin, CW305ShellBase):
     def getPlatformName(self):
@@ -39,22 +42,25 @@ def parse_args():
     parser.add_argument('bsfile', type=str)
     parser.add_argument('--timeout', type=int, default=3, \
                         help='end time of the test')
-    parser.add_argument('--program', type=str, default=PROGRAM_PATH, \
+    parser.add_argument('--program', type=str, \
                         help='path to the program to be run')
     parser.add_argument("--hwh-file", type=str, \
                         help='path to the hwh file')
     return parser.parse_args()
 
 async def update(target):
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="backslashreplace")
     try:
         while True:
             buf_size = target.get_recv_buffer_bytes()
             if buf_size > 0:
                 buf = target.recv_bytes(buf_size)
-                print(buf.decode('utf-8'), end='')
+                print(decoder.decode(buf), end="", flush=True)
             await asyncio.sleep(0.1)
     except asyncio.CancelledError:
         pass
+    finally:
+        print(decoder.decode(b"", final=True), end="", flush=True)
 
 async def update_wrapper(target, timeout):
     await asyncio.wait_for(update(target), timeout)
@@ -62,7 +68,15 @@ async def update_wrapper(target, timeout):
 def main():
     args = parse_args()
 
-    target = cw.target(None, CW305VexRiscv, force=True, \
+    mem_config = vivado_parse_memory_config(args.hwh_file) if args.hwh_file is not None else MemoryConfig.UNKNOWN
+
+    if args.program is None:
+        if mem_config == MemoryConfig.UNKNOWN:
+            warning("Memory configuration is unknown. Please check the HWH file.Using default program for split-bram configuration.")
+            mem_config = MemoryConfig.SPLIT_BRAM
+        args.program = os.path.join(PROGRAM_DIR, PROGRAM_NAME.format(memory_config=mem_config.value))
+
+    target = cw.target(None, CW305VexRiscv, force=True,
                        program=args.program, bsfile=args.bsfile, \
                         hwh_file=args.hwh_file, verbose=True)
 

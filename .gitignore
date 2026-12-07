@@ -3,10 +3,12 @@ vivado/ip_repo/VexRiscv_Core_1_0/src/VexRiscvCore.v
 project
 
 ### Vivado project
-sakura-x-vexriscv
-cw305-vexriscv
+sakura-x-vexriscv*
+cw305-vexriscv*
+cw310-vexriscv*
 .Xil
 *.jou
+vivado_*.str
 
 # bootloader files
 bootloader/*.o
@@ -14,6 +16,9 @@ bootloader/*.elf
 
 # Singularity Image Format
 *.sif
+
+# SDK project related
+*.link-config
 
 ### XilinxISE template
 # intermediate build files

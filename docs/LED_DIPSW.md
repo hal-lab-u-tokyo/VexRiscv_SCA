@@ -7,6 +7,7 @@ read the DIP switches. Both sets of SDK indices start at zero.
 | --- | --- | --- |
 | SAKURA-X | 0–9 | 0–7 |
 | CW305 | 0–2 | 0–3 |
+| CW310 | 0-7 | 0-7 |
 
 ## Usage
 

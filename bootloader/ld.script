@@ -15,7 +15,7 @@ PHDRS
 
 SECTIONS
 {
-	. = 0x80000000;
+	. = 0x70000000;
 
 	.text : {
 		_stext = . ;
@@ -30,17 +30,16 @@ SECTIONS
 		trap.o(.trap)
 	} : trap
 
-	. = 0x81000000;
-	_imem = . ;
+	_imem = 0x80000000;
 
-	. = 0x82000000;
+	. = 0x80040000;
 
 	.bss : {
 		*(.bss)
 		*(.sbss)
 	}
 
-	_kernelstack = 0x8203FFFF ;
+	_kernelstack = 0x80080000 ;
 
 
 }

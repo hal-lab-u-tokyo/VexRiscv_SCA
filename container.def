@@ -18,7 +18,7 @@ From: toolchain.sif
     export PATH="/opt/riscv/bin:/opt/llvm/bin:${PATH}"
 
     # Build SDKs
-    for TARGET in SAKURA-X CW305; do
+    for TARGET in SAKURA-X CW305 CW310; do
         for COMPILER in gcc clang; do
             TARGET_LOWER=$(echo "$TARGET" | tr '[:upper:]' '[:lower:]')
 
