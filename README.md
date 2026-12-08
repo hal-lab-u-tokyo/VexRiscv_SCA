@@ -105,19 +105,19 @@ Prebuilt bitstream files are available in the [bitstream](./bitstream/) director
 Provide files are as follows:
 
 ### For SAKURA-X board
-	* prebuilt_sakura-x.<memory_config>.bit: Bitstream file
-	* prebuilt_sakura-x.<memory_config>.mcs: MCS file for the onboard flash memory
-	* prebuilt_sakura-x.<memory_config>.hwh: Hardware handoff file to tell the software the address map
+* `prebuilt_sakura-x.<memory_config>.bit`: Bitstream file
+* `prebuilt_sakura-x.<memory_config>.mcs`: MCS file for the onboard flash memory
+* `prebuilt_sakura-x.<memory_config>.hwh`: Hardware handoff file to tell the software the address map
 ### For CW305 FPGA board:
-	* prebuilt_cw305.<memory_config>.bit: Bitstream file
-	* prebuilt_cw305.<memory_config>.hwh: Hardware handoff file to tell the software the address map
+* `prebuilt_cw305.<memory_config>.bit`: Bitstream file
+* `prebuilt_cw305.<memory_config>.hwh`: Hardware handoff file to tell the software the address map
 ### For CW310 FPGA board:
 #### Pseudo-serial communication version
-	* prebuilt_cw310.<memory_config>.bit: Bitstream file
-	* prebuilt_cw310.<memory_config>.hwh: Hardware handoff file to tell the software the address map
+* `prebuilt_cw310.<memory_config>.bit`: Bitstream file
+* `prebuilt_cw310.<memory_config>.hwh`: Hardware handoff file to tell the software the address map
 #### Hard serial communication version
-	* prebuilt_cw310-uartlite.<memory_config>.bit: Bitstream file
-	* prebuilt_cw310-uartlite.<memory_config>.hwh: Hardware handoff file to tell the software the address map
+* `prebuilt_cw310-uartlite.<memory_config>.bit`: Bitstream file
+* `prebuilt_cw310-uartlite.<memory_config>.hwh`: Hardware handoff file to tell the software the address map
 
 ## Resource Usage
 The following implementation results are obtained with Vivado 2023.2, specifying the [default configuration](./src/main/scala/CpuConfig.scala) and 100MHz clock frequency for the VexRiscv core.
