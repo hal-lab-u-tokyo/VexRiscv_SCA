@@ -5,7 +5,7 @@
 #   Project:       VexRiscv_SCA
 #   Author:        Takuya Kojima in University of Tsukuba (tkojima@lila.cs.tsukuba.ac.jp)
 #   Created Date:  29-11-2026 17:29:47
-#   Last Modified: 08-12-2026 14:13:13
+#   Last Modified: 08-12-2026 14:39:37
 ###
 from logging import warning
 import sys
@@ -72,6 +72,8 @@ def parse_args():
                         help='path to the hwh file')
     parser.add_argument("--hard-serial", action="store_true", \
                         help='use the hard serial port')
+    parser.add_argument("--serial-port", type=str, default=None, \
+                        help='serial port to use (default: auto-detect)')
     return parser.parse_args()
 
 async def update(target):
@@ -122,6 +124,7 @@ def main():
     
     target = cw.target(None, target_class, force=True, \
                        program=args.program, bsfile=args.bsfile, \
+                       serial_port=args.serial_port,
                         hwh_file=args.hwh_file, verbose=True)
 
 

@@ -55,6 +55,36 @@ Instead of BRAMs, on-board DDR memory is used and shared by instruction and data
 
 `ddr` is a symbolic name for this memory structure, and you can specify it in the Makefile of your application and the Vivado TCL script to use this memory structure.
 
+## Serial Communication
+For Serial-like communication, the AXI Buffer IP is provided, which is a memory-mapped FIFO buffer.
+The host PC can write data to the buffer and read data from the buffer through the AXI4 interconnect.
+The VexRiscv core can also write data to the buffer and read data from the buffer through the AXI4 interconnect.
+
+### Hard serial (CW310 only)
+SAM3X microcontroller on the CW310 board exposes a UART interface to the host PC, which can be used for real serial communication.
+Instead of the pseudo-serial communication with the AXI Buffer IP, you can use the hard serial interface on the CW310 board.
+The hard serial interface is much faster than the pseudo-serial interface, improving waveform acquisition speed.
+If you want to use the hard serial interface, please specify `--hard-serial` TCL argument when creating the Vivado project with the Makefile.
+Xilinx AXI UARTLite 2.0 IP is used for the hard serial interface, and the address map of the UART IP is same as the AXI Buffer IP.
+
+```bash
+make create_vivado_project TARGET_BOARD=cw310 \
+    VIVADO_PROJ_NAME=cw310-vexriscv-split-bram-uartlite \
+    TCL_ARGS="--memory split-bram --hard-serial"
+```
+
+```bash
+# Run from the application directory inside the SDK container.
+make SDK_DIR=/opt/vexriscv-sca-sdk/cw310-uartlite-gcc MEMORY_CONFIG=split-bram
+```
+
+## Summary of Supported configurations
+
+| Board | Memory configurations | Serial interfaces |
+| --- | --- | --- |
+| SAKURA-X | `split-bram`, `unified-bram`, `ddr` | Pseudo Serial (AXI Buffer) |
+| CW305 | `split-bram`, `unified-bram` | Pseudo Serial (AXI Buffer) |
+| CW310 | `split-bram`, `unified-bram`, `ddr` | Pseudo Serial (AXI Buffer) or hard serial (AXI UART Lite) |
 
 # Configure your boards
 ## SAKURA-X board
@@ -74,13 +104,20 @@ We also provide a ChipWhisperer extension to use the CW305 FPGA with the VexRisc
 Prebuilt bitstream files are available in the [bitstream](./bitstream/) directory.
 Provide files are as follows:
 
-* For SAKURA-X board:
-	* prebuilt_sakura-x.bit: Bitstream file
-	* prebuilt_sakura-x.mcs: MCS file for the onboard flash memory
-	* prebuilt_sakura-x.hwh: Hardware handoff file to tell the software the address map
-* For CW305 FPGA board:
-	* prebuilt_cw305.bit: Bitstream file
-	* prebuilt_cw305.hwh: Hardware handoff file to tell the software the address map
+### For SAKURA-X board
+	* prebuilt_sakura-x.<memory_config>.bit: Bitstream file
+	* prebuilt_sakura-x.<memory_config>.mcs: MCS file for the onboard flash memory
+	* prebuilt_sakura-x.<memory_config>.hwh: Hardware handoff file to tell the software the address map
+### For CW305 FPGA board:
+	* prebuilt_cw305.<memory_config>.bit: Bitstream file
+	* prebuilt_cw305.<memory_config>.hwh: Hardware handoff file to tell the software the address map
+### For CW310 FPGA board:
+#### Pseudo-serial communication version
+	* prebuilt_cw310.<memory_config>.bit: Bitstream file
+	* prebuilt_cw310.<memory_config>.hwh: Hardware handoff file to tell the software the address map
+#### Hard serial communication version
+	* prebuilt_cw310-uartlite.<memory_config>.bit: Bitstream file
+	* prebuilt_cw310-uartlite.<memory_config>.hwh: Hardware handoff file to tell the software the address map
 
 ## Resource Usage
 The following implementation results are obtained with Vivado 2023.2, specifying the [default configuration](./src/main/scala/CpuConfig.scala) and 100MHz clock frequency for the VexRiscv core.
@@ -178,6 +215,10 @@ make ip_repo
 It will automatically clone the VexRiscv repository and generate the core according to the configuration in [CpuConfig.scala](./src/main/scala/CpuConfig.scala).
 In addition, it will make a bootloader for ROM initialization (if necessary).
 
+Note that the VexRiscv core IP needs to the bootloader content for ROM initialization.
+SDK setup is required to build the bootloader, specifically, `SDK_DIR` environment variable must be set to the path of the SDK.
+If you separately build the bootloader for container environment, try `make bootloader/boot.coe` before executing `make ip_repo`.
+
 ## 2. Create a Vivado project
 Execute the following command to create a Vivado project.
 ```bash
@@ -217,15 +258,32 @@ python3 test/sakura_hello_world.py [--data-port <data port path>] [--reset-port 
 ## For CW305 FPGA board
 
 ```bash
-python3 test/cw305_hello_world.py <bitstream file> 
+python3 test/cw305_hello_world.py <bitstream file>
 ```
 
 * `<bitstream file>` is the path to the bitstream file for the CW305 FPGA.
 
-## Common options for both runner scripts
-* `--program <program file>`: Specify the program file to be loaded into the memory. The default program is `test/hello.<target_board>.elf`.
+## For CW310 FPGA board
+
+Run the hello-world test with the bitstream and its matching hardware handoff file.
+
+```bash
+python3 test/cw310_hello_world.py <bitstream.bit> --hwh-file <matching.hwh>
+```
+
+For a CW310 design with AXI UART Lite, add `--hard-serial`. A matching `.hwh` file is required in this mode.
+
+```bash
+python3 test/cw310_hello_world.py <bitstream.bit> --hwh-file <matching.hwh> --hard-serial
+```
+
+The runner automatically detects the CW310 serial port in this mode. If it cannot identify the port, specify it explicitly with `--serial-port <port>`, for example `--serial-port /dev/ttyACM0`.
+
+## Common runner options
+* `--program <program file>` selects the ELF file to load. By default, the runner uses `test/hello/hello.<board>.<memory_config>.elf`. For the CW310 UART Lite design, `<board>` is `cw310-uartlite`.
+* The runner determines `<memory_config>` from `--hwh-file` and defaults to `split-bram` when the memory configuration is unknown.
 * `--timeout <timeout>`: Specify the end time of the test. The default value is 3 seconds.
-* `--hwh-file <hwh file>`: Specify the hardware handoff file. If this option is not specified, the default address map is used.
+* `--hwh-file <hwh file>`: Specify the hardware handoff file that matches the bitstream. If omitted, the default address map is used, which may not match the bitstream.
 
 Expected output:
 ```
@@ -272,6 +330,8 @@ The `SDK_BUILD_TARGET` option specifies the target board for the SDK. The defaul
 The `SDK_DEFAULT_C_COMPILER` option specifies the C compiler to be used. The default value is `gcc`. If you want to use `clang`, specify `clang` as the value.
 Please ensure that the `clang` command is available in your PATH.
 
+The `SDK_HARD_SERIAL` option specifies whether to use the hard serial interface on the CW310 board. The default value is `OFF`. If you want to build the SDK for the CW310 board with the hard serial interface, specify `ON` as the value.
+
 ## Option 2: Building the SDK with Dockerfile (recommended)
 This repository provides a Dockerfile to build the SDK with the provided Dockerfile.
 
@@ -298,6 +358,8 @@ The Dockerfile builds all configurations of the SDK, including the `SAKURA-X` an
 * `/opt/vexriscv-sca-sdk/cw305-clang`: clang for CW305 board
 * `/opt/vexriscv-sca-sdk/cw310-gcc`: gcc for CW310 board
 * `/opt/vexriscv-sca-sdk/cw310-clang`: clang for CW310 board
+* `/opt/vexriscv-sca-sdk/cw310-uartlite-gcc`: gcc for CW310 board with hard serial interface
+* `/opt/vexriscv-sca-sdk/cw310-uartlite-clang`: clang for CW310 board with hard serial interface
 
 ## Option 3: Building the SDK with Apptainer/Singularity (recommended)
 This repository also provides an Apptainer definition file to build the SDK with the provided Apptainer definition file.
