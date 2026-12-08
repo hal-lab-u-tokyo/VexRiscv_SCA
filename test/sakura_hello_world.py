@@ -5,7 +5,7 @@
 #   Project:       sakura-x-vexriscv
 #   Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
 #   Created Date:  17-07-2024 22:25:09
-#   Last Modified: 30-11-2026 21:46:37
+#   Last Modified: 08-12-2026 14:10:24
 ###
 
 from logging import warning
@@ -26,9 +26,11 @@ PROGRAM_NAME = "hello/hello.sakura-x.{memory_config}.elf"
 PROGRAM_DIR = os.path.dirname(os.path.abspath(__file__))
 
 class SakuraXVexRiscv(VexRiscvMixin, SakuraXShellBase):
-    def getPlatformName(self):
+    @staticmethod
+    def getPlatformName():
         return "sakura-x"
-    def isBsfileSupported(self):
+    @staticmethod
+    def isBsfileSupported():
         return False
     def go(self):
         pass

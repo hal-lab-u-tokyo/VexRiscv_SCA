@@ -1,6 +1,7 @@
 # Create the shell when launched without an open project.
 set launch_project [expr {[current_project -quiet] eq ""}]
 set memory_config split-bram
+set use_hard_serial 0
 if {$launch_project || [namespace current] eq "::cw310_shell::extension"} {
 	set project_name "cw310-vexriscv"
 	set project_dir ""
@@ -14,8 +15,10 @@ if {$launch_project || [namespace current] eq "::cw310_shell::extension"} {
 				set memory_config ddr
 				continue
 			}
+			--hard-serial -
 			--use-hard-serial {
-				error "It is future work to support hard serial instead of pseudo-serial IP on CW310. Please use the default configuration without hard serial."
+				set use_hard_serial 1
+				continue
 			}
 			default { error "Unknown option '$option'." }
 		}
@@ -69,8 +72,10 @@ if { [lsearch -exact $current_ip_repo_paths $ip_repo_loc] == -1 } {
 }
 update_ip_catalog -rebuild
 
-# currently, no extra constraints are needed, but if they are, they can be added here.
 set constr_set [current_fileset -quiet -constrset]
+if {$use_hard_serial} {
+	import_files -fileset $constr_set [file join $scriptDir uart_cw310.xdc]
+}
 
 # ROM COE file path
 set rom_file_path [file normalize [file join $scriptDir ".." "bootloader" "boot.coe"]]
@@ -180,8 +185,22 @@ foreach bram $brams {
 # Create instance: VexRiscv_Core_0, and set properties
 set VexRiscv_Core_0 [ create_bd_cell -type ip -vlnv user.org:user:VexRiscv_Core:1.0 VexRiscv_Core_0 ]
 
-# Create instance: axi_buffer_0, and set properties
-set axi_buffer_0 [ create_bd_cell -type ip -vlnv tkojima.me:user:axi_buffer:1.0 axi_buffer_0 ]
+if {$use_hard_serial} {
+	set serial_cell axi_uartlite_0
+	set serial_segment $serial_cell/S_AXI/Reg
+	set uart [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_uartlite:2.0 $serial_cell]
+	# Set UART mode 8N1 (8 data bits, no parity, 1 stop bit) and baud rate 115200.
+	set_property -dict [list \
+		CONFIG.C_BAUDRATE {115200} \
+		CONFIG.C_DATA_BITS {8} \
+		CONFIG.C_USE_PARITY {0}] $uart
+	set uart_port [create_bd_intf_port -mode Master -vlnv xilinx.com:interface:uart_rtl:1.0 UART]
+	connect_bd_intf_net $uart_port [get_bd_intf_pins $serial_cell/UART]
+} else {
+	set serial_cell axi_buffer_0
+	set serial_segment $serial_cell/S_AXI/S_AXI_reg
+	create_bd_cell -type ip -vlnv tkojima.me:user:axi_buffer:1.0 $serial_cell
+}
 
 # Create instance: axi_lfsr_0, and set properties
 set axi_lfsr_0 [ create_bd_cell -type ip -vlnv tkojima.me:user:axi_lfsr:1.0 axi_lfsr_0 ]
@@ -211,9 +230,8 @@ disconnect_bd_net [get_bd_nets -of_objects [get_bd_pins axi_usr_dip_led/s_axi_ar
 	[get_bd_pins axi_usr_dip_led/s_axi_aresetn]
 
 # Rows contain the SmartConnect name followed by its input and output lists.
-set peripheral_outputs {
-	axi_usr_dip_led/S_AXI axi_buffer_0/S_AXI axi_lfsr_0/S00_AXI axi_pin_header/S_AXI
-}
+set peripheral_outputs [list \
+	axi_usr_dip_led/S_AXI $serial_cell/S_AXI axi_lfsr_0/S00_AXI axi_pin_header/S_AXI]
 if {$memory_config eq "split-bram"} {
 	set fabrics [list \
 		[list axi_smc_inst [list $instruction_space $host_interconnect/M01_AXI] \
@@ -275,10 +293,10 @@ foreach port {CWIO_TIO1 CWIO_TIO2 CWIO_TIO3 CWIO_TIO4} {
 
 # Connect the CPU fabric and its peripherals to the CPU clock and reset.
 lappend clock_pins VexRiscv_Core_0/m_inst_axi_aclk VexRiscv_Core_0/m_data_axi_aclk \
-	rst_core_clk/slowest_sync_clk axi_buffer_0/s_axi_aclk axi_lfsr_0/s00_axi_aclk \
+	rst_core_clk/slowest_sync_clk $serial_cell/s_axi_aclk axi_lfsr_0/s00_axi_aclk \
 	axi_usr_dip_led/s_axi_aclk axi_pin_header/s_axi_aclk
 lappend reset_pins VexRiscv_Core_0/m_inst_axi_aresetn VexRiscv_Core_0/m_data_axi_aresetn \
-	axi_buffer_0/s_axi_aresetn axi_lfsr_0/s00_axi_aresetn \
+	$serial_cell/s_axi_aresetn axi_lfsr_0/s00_axi_aresetn \
 	axi_usr_dip_led/s_axi_aresetn axi_pin_header/s_axi_aresetn
 connect_bd_net -net net_core_clk [get_bd_pins [linsert $clock_pins 0 pll/clk_out2]]
 connect_bd_net [get_bd_pins [linsert $reset_pins 0 rst_core_clk/peripheral_aresetn]]
@@ -315,7 +333,7 @@ set address_map [list \
 	[list $led_segment 0xC0000000 0x00010000 [list $host_space]] \
 	[list $led_segment 0xA0000000 0x00010000 [list $data_space]] \
 	[list axi_pin_header/S_AXI/Reg 0xA1000000 0x00010000 $host_and_data] \
-	[list axi_buffer_0/S_AXI/S_AXI_reg 0xA2000000 0x00010000 $host_and_data] \
+	[list $serial_segment 0xA2000000 0x00010000 $host_and_data] \
 	[list axi_lfsr_0/S00_AXI/S00_AXI_reg 0xA3000000 0x00010000 $host_and_data]]
 switch -exact -- $memory_config {
 	split-bram {

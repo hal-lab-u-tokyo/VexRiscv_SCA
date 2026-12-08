@@ -19,9 +19,14 @@ set(MINILIB_SRCS
 	printf.c
 	rand.c
 	scanf.c
-	serial.c
 	string.c
 )
+
+if(SDK_HARD_SERIAL)
+	list(APPEND MINILIB_SRCS uartlite2.c)
+else()
+	list(APPEND MINILIB_SRCS pseudo_serial.c)
+endif()
 
 # merge both source lists
 set(LIB_SRCS "")

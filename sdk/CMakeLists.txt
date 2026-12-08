@@ -50,6 +50,11 @@ if(NOT DEFINED SDK_BUILD_TARGET)
   set(SDK_BUILD_TARGET "SAKURA-X")
 endif()
 
+option(SDK_HARD_SERIAL "Use AXI UART Lite for CW310 serial I/O" OFF)
+if(SDK_HARD_SERIAL AND NOT SDK_BUILD_TARGET STREQUAL "CW310")
+  message(FATAL_ERROR "SDK_HARD_SERIAL requires SDK_BUILD_TARGET=CW310")
+endif()
+
 add_subdirectory(src)
 add_subdirectory(template)
 

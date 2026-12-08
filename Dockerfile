@@ -92,6 +92,25 @@ RUN mkdir -p /tmp/build && \
 	cmake --install . && \
 	rm -rf /tmp/build
 
+# CW310 SDKs with Pseudo Serial or AXI UART Lite
+RUN set -e; \
+	for variant in cw310 cw310-uartlite; do \
+		hard_serial=OFF; \
+		if [ "$variant" = cw310-uartlite ]; then hard_serial=ON; fi; \
+		for compiler in gcc clang; do \
+			build_dir="/tmp/build-${variant}-${compiler}"; \
+			cmake -S /usr/src/vexriscv-sca-sdk -B "$build_dir" \
+				-DCMAKE_INSTALL_PREFIX="/opt/vexriscv-sca-sdk/${variant}-${compiler}" \
+				-DCMAKE_BUILD_TYPE=Release \
+				-DSDK_BUILD_TARGET=CW310 \
+				-DSDK_HARD_SERIAL="$hard_serial" \
+				-DSDK_DEFAULT_C_COMPILER="$compiler"; \
+			cmake --build "$build_dir" -j"$(nproc)"; \
+			cmake --install "$build_dir"; \
+			rm -rf "$build_dir"; \
+		done; \
+	done
+
 # Default env
 ENV SDK_DIR="/opt/vexriscv-sca-sdk/sakura-x-gcc"
 

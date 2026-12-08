@@ -1,7 +1,7 @@
 /*
 *    Copyright (C) 2023 The University of Tokyo
 *    
-*    File:          /sdk/src/serial.c
+*    File:          /sdk/src/pseudo_serial.c
 *    Project:       expr-riscv
 *    Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
 *    Created Date:  07-12-2023 09:11:00

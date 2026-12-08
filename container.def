@@ -18,17 +18,23 @@ From: toolchain.sif
     export PATH="/opt/riscv/bin:/opt/llvm/bin:${PATH}"
 
     # Build SDKs
-    for TARGET in SAKURA-X CW305 CW310; do
+    for VARIANT in sakura-x cw305 cw310 cw310-uartlite; do
+        HARD_SERIAL=OFF
+        if [ "$VARIANT" = cw310-uartlite ]; then
+            TARGET=CW310
+            HARD_SERIAL=ON
+        else
+            TARGET=$(echo "$VARIANT" | tr '[:lower:]' '[:upper:]')
+        fi
         for COMPILER in gcc clang; do
-            TARGET_LOWER=$(echo "$TARGET" | tr '[:upper:]' '[:lower:]')
-
             mkdir -p /tmp/build
             cd /tmp/build
 
             cmake \
-                -DCMAKE_INSTALL_PREFIX="/opt/vexriscv-sca-sdk/${TARGET_LOWER}-${COMPILER}" \
+                -DCMAKE_INSTALL_PREFIX="/opt/vexriscv-sca-sdk/${VARIANT}-${COMPILER}" \
                 -DCMAKE_BUILD_TYPE=Release \
                 -DSDK_BUILD_TARGET="${TARGET}" \
+                -DSDK_HARD_SERIAL="${HARD_SERIAL}" \
                 -DSDK_DEFAULT_C_COMPILER="${COMPILER}" \
                 /usr/src/vexriscv-sca-sdk
 

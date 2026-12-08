@@ -5,7 +5,7 @@
 #   Project:       sakura-x-vexriscv
 #   Author:        Takuya Kojima in The University of Tokyo (tkojima@hal.ipc.i.u-tokyo.ac.jp)
 #   Created Date:  17-07-2024 22:25:09
-#   Last Modified: 06-12-2026 19:06:30
+#   Last Modified: 08-12-2026 14:10:16
 ###
 from logging import warning
 
@@ -22,9 +22,11 @@ PROGRAM_NAME = "hello/hello.cw305.{memory_config}.elf"
 PROGRAM_DIR = os.path.dirname(os.path.abspath(__file__))
 
 class CW305VexRiscv(VexRiscvMixin, CW305ShellBase):
-    def getPlatformName(self):
+    @staticmethod
+    def getPlatformName():
         return "cw305"
-    def isBsfileSupported(self):
+    @staticmethod
+    def isBsfileSupported():
         return True
     def go(self):
         pass
