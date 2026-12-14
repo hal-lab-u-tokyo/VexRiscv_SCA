@@ -2,7 +2,7 @@
 
 ## library Pin Header Usage
 
-Our library privides a simple way to configure the pin header of the target board.
+Our library provides a simple way to configure the pin header of the target board.
 
 ```c
 # include <minilib.h>
